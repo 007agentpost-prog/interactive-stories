@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Bookshop at the End of the Rain: Ignited</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Georgia, serif;
+    background: linear-gradient(165deg, #1c0a0f 0%, #31121a 60%, #471b26 100%);
+    min-height: 100vh; color: #f5e9dd; padding: 24px 12px 60px;
+  }
+  .book {
+    max-width: 680px; margin: 0 auto; background: #241016; border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.65); overflow: hidden; border: 1px solid #6b3040;
+  }
+  header { background: linear-gradient(150deg, #2a0e14, #4a1622); color: #f5e9dd; text-align: center; padding: 40px 24px 30px; border-bottom: 4px solid #c9a227; }
+  header h1 { font-size: 2rem; font-weight: 700; letter-spacing: .5px; line-height: 1.2; }
+  header .subtitle { margin-top: 10px; font-size: .95rem; opacity: .85; font-style: italic; }
+  .badges { margin-top: 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .badge { font-size: .78rem; padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,.08); border: 1px solid #c9a22766; }
+  .badge.gold { background: #c9a227; color: #2a1c05; border-color: #c9a227; font-weight: bold; }
+  .main { padding: 28px 30px 20px; }
+  .chapter-tag { display: inline-block; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-size: .82rem; color: #e0b08a; border-bottom: 2px solid #c9a227; padding-bottom: 4px; margin-bottom: 18px; }
+  .chapter-tag.ending { color: #e8c56a; border-color: #e8c56a; }
+  .narrator { font-style: italic; font-size: 1.08rem; color: #d9b49a; line-height: 1.65; margin-bottom: 16px; border-left: 3px solid #c9a227; padding-left: 14px; }
+  .story-text { font-size: 1.05rem; line-height: 1.8; margin-bottom: 26px; }
+  .choices { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .choice-btn {
+    font-family: inherit; font-size: .98rem; text-align: left;
+    padding: 14px 18px; background: #33141d; border: 1px solid #6b3040; border-left: 4px solid #c9a227;
+    border-radius: 8px; cursor: pointer; color: #f5e9dd; transition: all .18s ease;
+  }
+  .choice-btn:hover { background: #c9a227; color: #fff; transform: translateX(6px); }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px solid #6b3040; padding-top: 16px; }
+  .ctrl-btn {
+    font-family: inherit; font-size: .88rem; padding: 7px 14px; background: #33141d;
+    border: 1px solid #6b3040; border-radius: 20px; cursor: pointer; color: #d9b49a; transition: background .15s;
+  }
+  .ctrl-btn:hover { background: #47202c; }
+  .ctrl-btn:disabled { opacity: .45; cursor: default; }
+  .path-count { font-size: .85rem; color: #a8836f; font-style: italic; }
+  .endings-drawer { display: none; margin-top: 16px; padding: 14px; background: #4a1622; border: 1px dashed #6b3040; border-radius: 10px; font-size: .88rem; line-height: 2.1; }
+  .endings-drawer.open { display: block; }
+  .ending-chip { display: inline-block; padding: 3px 10px; border-radius: 14px; margin: 2px 4px 2px 0; font-size: .8rem; }
+  .ending-chip.found { background: #c9a227; color: #2a1c05; }
+  .ending-chip.unfound { background: #33141d; color: #a8836f; }
+  .footer-note { text-align: center; font-size: .8rem; font-style: italic; color: #a8836f; padding: 0 16px 22px; }
+
+</style>
+</head>
+<body>
+
+<div class="book">
+  <header>
+    <h1>The Bookshop at the End of the Rain: Ignited</h1>
+    <div class="subtitle">Steamy edition — six years of margin arguments, one umbrella, and a kiss that takes both your breaths</div>
+    <div class="badges">
+      <span class="badge">🌶️ Steamy edition</span>
+      <span class="badge">Slow burn → ignition</span>
+      <span class="badge">Margin lovers</span>
+      <span class="badge gold" id="endings-badge">0 / 3 endings</span>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="chapter-tag" id="chapter-tag">Loading...</div>
+    <div class="narrator" id="narrator"></div>
+    <div class="story-text" id="story-text"></div>
+    <div class="choices" id="choices"></div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="undo-btn" disabled>&#8617; Undo</button>
+      <span class="path-count" id="path-count">Choices made: 0</span>
+      <button class="ctrl-btn" id="endings-btn">&#127942; Endings</button>
+      <button class="ctrl-btn" id="tts-btn" title="Read this page aloud">&#128266; Narrate</button>
+      <button class="ctrl-btn" id="tts-auto-btn" title="Automatically narrate each new chapter">&#128226; Auto: OFF</button>
+      <select class="ctrl-btn" id="tts-rate" title="Narration speed">
+        <option value="0.8">&#128034; Slow</option>
+        <option value="0.95" selected>&#128578; Normal</option>
+        <option value="1.25">&#128007; Fast</option>
+      </select>
+    </div>
+
+    <div class="endings-drawer" id="endings-drawer"></div>
+  </div>
+
+  <div class="footer-note">
+    R-tier steamy edition: slow burn to ignition, all tension, fade-to-black intimacy. An original interactive romance.
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "bookshop_steamy";
+const STORY = {
+ "start": {
+  "chapter": "Chapter 1: The Collision (Deluxe Edition)",
+  "narrator": "You are ELIAS HAWTHORNE, famous recluse, eleven days from a deadline and four months from ever leaving your house again. She is MAREN ELLIS, and she is standing in a doorway in the rain, and the moment you step on her hand you both feel something arrhythmia-shaped.",
+  "text": "The rain came down like the sky had something to prove. You ducked into the only doorway on Kestrel Street — ELLIS & CO. FINE BOOKS, hand-painted, EST. NOWHERE — and stepped on something small and furious and dripping. Her hand. Her eyes. A full four seconds of rain-silence while two people look at each other too closely for a doorway. 'Well,' she says at last, voice lower than the thunder, 'this is either a meet-cute or a mugging. Which are you, author?' Her cat ODYSSEUS, from a throne of first editions inside, yawns like a critic. You cannot feel your hands. You are a writer. Your hands are supposed to work. They have stopped working, apparently, over a BOOKSHOP.",
+  "choices": [
+   {
+    "label": "Apologize properly — and mean it more than is polite.",
+    "next": "apologize"
+   },
+   {
+    "label": "Quote her own book back at her. Weaponized flirtation.",
+    "next": "quote"
+   },
+   {
+    "label": "Say the first word that comes out. (It is 'umbrella.' It is going to be a problem.)",
+    "next": "umbrella"
+   }
+  ]
+ },
+ "apologize": {
+  "chapter": "Chapter 2: A Sincere Apology, Near-Accidentally Charged",
+  "narrator": "You apologize. You kneel to gather her books. Your hands brush. Neither of you pretends it was an accident, and the rain gets louder because someone has to.",
+  "text": "'I'm sorry,' you say, and you mean it with your whole rearranged cardiovascular system, and you gather the books while she crouches beside you, and for one appallingly long moment your hands are stacked on the same wet hardcover and she is looking at you the way critics look at your book jacket — like she is deciding if the jacket is lying. 'You're Elias Hawthorne,' she says quietly. 'I have hated your books since I was nineteen.' Her thumb brushes your knuckle — just once, just to steady the book, which is a lie, and you both know it is a lie. 'Eleven days,' she adds, softer, 'until your publisher comes for the manuscript. I can hear the panic from here. It is very loud. Would you like to come inside and be quiet somewhere?'",
+  "choices": [
+   {
+    "label": "Go inside. The tea will be too strong. The cat will judge you. Go anyway.",
+    "next": "tea"
+   },
+   {
+    "label": "'Your thumb just lied to me, Ellis. Was it a lie?'",
+    "next": "thumb"
+   },
+   {
+    "label": "Confess the whole truth: the blank page, the fear, the four months.",
+    "next": "confess"
+   }
+  ]
+ },
+ "quote": {
+  "chapter": "Chapter 2: Weaponized Literature, Continued",
+  "narrator": "You recite the final line of her second novel from memory. She drops the book. This time you catch it. And her wrist.",
+  "text": "'Some doors only open from the inside,' you say. The book hits the pavement. You catch it before it hits the pavement, and so does she — her wrist in your hand, her rain-warm palm against your pulse, and for one appallingly long second neither of you lets go. 'That's my book,' she says, from a very long way away, apparently. 'It's a good book.' 'It's MY book and you're a GHOST who does not leave his house and now he CATCHES WRISTS.' She does not pull her hand away. You notice. She notices you noticing. 'You've read all four,' she says. 'Not four,' you say. 'Four and a half. The fifth is in the margins of the library copy, and I have been arguing with you in it for six years.' Her eyes go wide. The rain, for once, has nothing to say.",
+  "choices": [
+   {
+    "label": "Let go of her wrist. Slowly. 'Come argue with me properly. Inside.'",
+    "next": "tea"
+   },
+   {
+    "label": "Don't let go. 'Six years, Ellis. Say it back to me.'",
+    "next": "thumb"
+   },
+   {
+    "label": "Panic-flirt: 'This is what the deadline does to a man. He quotes love at strangers.'",
+    "next": "confess"
+   }
+  ]
+ },
+ "umbrella": {
+  "chapter": "Chapter 2: The Word Was 'Umbrella' (Expanded Cut)",
+  "narrator": "The first word out of your mouth was 'umbrella.' The second word took four months to arrive. The intervening silence, however, is where the story actually lives.",
+  "text": "'Umbrella,' you say. She blinks — and then she laughs, one sharp delighted bark, and the sound goes through you like a struck bell, and something in your chest reorganizes itself around it. 'That's it? I have knocked over a display of first editions and your entire vocabulary is one noun and a laugh I am going to think about at three in the morning?' She steps closer — closer than doorway distance, closer than stranger distance, close enough that you can smell bergamot and rain and the particular electricity of a person deciding whether you are trouble. 'Your hands,' she says, and her eyes drop to your ink-stained, shaking fingers. 'They haven't turned a page in months, have they?' She holds out the umbrella. It is suddenly very small for two people. It is suddenly very large for whatever happens next.",
+  "choices": [
+   {
+    "label": "Step under the umbrella with her. Shoulder to shoulder. See what happens.",
+    "next": "tea"
+   },
+   {
+    "label": "'How did you know about my hands?' (The library copy. The margins. Six years.)",
+    "next": "thumb"
+   },
+   {
+    "label": "Tell her the truth, all at once, like a man with eleven days left.",
+    "next": "confess"
+   }
+  ]
+ },
+ "thumb": {
+  "chapter": "Chapter 3: Six Years in the Margins",
+  "narrator": "The library copy. Your receipt in it like a fossil. Her annotations in three different pens across three different ages of her life. You have both been arguing in the margins for six years. Tonight, the argument becomes a conversation.",
+  "text": "She fetches it like evidence in her own trial: the annotated copy, margins alive with your name misspelled, argued with, loved. 'Nineteen me wrote that you'd never write the honest one,' she says, reading over your shoulder, close enough that her breath registers. 'Twenty-two me bet her tuition on it.' A pause. Her shoulder against your arm, deliberate now. 'Twenty-six me was right, and I am still here, and I would like the record to show that I asked first.' Her finger rests on the line — chapter nine, the honest one, the one you never wrote. 'So write it,' she says, very quietly. 'Out loud. To me. I have waited six years to hear the author say the thing in the margin.' The shop is very quiet. Odyssey stops grooming himself, which is the cat equivalent of holding a breath.",
+  "choices": [
+   {
+    "label": "Read chapter nine aloud. The honest one. All of it. To her.",
+    "next": "read_aloud"
+   },
+   {
+    "label": "Close the book. 'The margins were never the point. YOU were the point.' Then kiss her.",
+    "next": "kiss"
+   },
+   {
+    "label": "'Six years is a lot of waiting. Let me spend the next eleven making up for all of it.'",
+    "next": "ignite"
+   }
+  ]
+ },
+ "confess": {
+  "chapter": "Chapter 3: The Eleven Days, Confessed",
+  "narrator": "You tell her everything: the blank page, the four months of ceiling, the fear that the well is dry. She listens the way people with good memories do — completely — and then she does the dangerous thing: she believes you.",
+  "text": "The words come out in a rush, and when you are done the shop is very quiet except for the rain keeping its own appointment with the window, and Maren Ellis is looking at you like you just handed her the last page of her own book. 'So that's it,' she says softly. 'The famous Elias Hawthorne is a man who stopped.' 'Stopped,' you repeat. 'Yes.' She stands. She takes your hand — really takes it, fingers lacing, calloused from book-binding and warm — and leads you to the ladder, the kettle, the throne of first editions where Odyssey grants you an audience with his tail. 'Sit,' she says. 'Drink. And listen, because I only say this once and I have four novels of practice at saying it exactly wrong.' She sits across from you, too close. 'The authors I admire most write like someone they love is in the room. So: consider this an audition. And, Elias — consider me in the room.'",
+  "choices": [
+   {
+    "label": "Stay. Write. All eleven days, at her counter, with her hand in yours when you can.",
+    "next": "ignite"
+   },
+   {
+    "label": "'An audition? Fine. But I want the part where I tell you what the room feels like.'",
+    "next": "read_aloud"
+   },
+   {
+    "label": "Cross the table. Close the distance the manuscript never could. Kiss her.",
+    "next": "kiss"
+   }
+  ]
+ },
+ "tea": {
+  "chapter": "Chapter 3: Bergamot and Thunder (Extended Cut)",
+  "narrator": "The tea is too strong, the cat is too large, and the conversation is, against all professional advice, dangerously easy. By the second cup you have told her things you have never told an editor.",
+  "text": "Her shop is smaller inside than it looks: walls of books, a ladder on a rail, a kettle that sings off-key. Odyssey conducts the whole operation from a throne of first editions. Maren asks you real questions, and by the second cup you realize you are answering them — the ceiling, the four months, the fear that the well ran dry somewhere around chapter nine and you have been writing around the hole ever since. She listens. She does not fill the silences. That is the dangerous part. 'So the manuscript,' she says at last, refilling your cup with the air of someone rearranging your fate, their knuckles brushing yours on purpose this time. 'Eleven days. Careful, Elias. Deadlines are just stories with their backs against the wall.' Her foot touches yours under the small table. Neither of you moves it. The kettle sings off-key. The rain keeps time.",
+  "choices": [
+   {
+    "label": "Turn your hand under the table and lace your fingers with hers.",
+    "next": "kiss"
+   },
+   {
+    "label": "'Help me find the story. Properly. As collaborators. As... whatever this is.'",
+    "next": "ignite"
+   },
+   {
+    "label": "Read her chapter nine — the honest one — right here, across the table.",
+    "next": "read_aloud"
+   }
+  ]
+ },
+ "read_aloud": {
+  "chapter": "Chapter 4: The Honest One",
+  "narrator": "You read chapter nine aloud — the honest one, the one you never wrote, the one that has been waiting in the margins for six years. Your voice does the thing voices do when they carry something.",
+  "text": "You read it to her across the counter: the rainy alley, the shop, the ghost who stopped turning pages, and the woman in the margin who never stopped writing back. When you finish she does not clap. She does something more dangerous: she says 'again,' from a voice that has clearly never trusted its own volume. So you read it again. The third time, she is crying and pretending the cat is the cause, and you are past caring about pretense, because chapter nine has a last line you did not read the first two times — because the first two times it was a line, and this time it is a question: 'The door only opens from the inside. Will you open it?' She looks up. The shop holds its breath. Odyssey, who has witnessed four novels of yearning and is bored by pretense, bats her annotation-flung book off the counter and into the rain, as if to say: INSIDE. NOW.",
+  "choices": [
+   {
+    "label": "Answer the question with your mouth. Kiss her.",
+    "next": "kiss"
+   },
+   {
+    "label": "'Yes. And then breakfast. And then every morning after, if you'll have them.'",
+    "next": "ignite"
+   },
+   {
+    "label": "Take her hand. Walk her to the door. Open it — from the inside.",
+    "next": "ignite"
+   }
+  ]
+ },
+ "kiss": {
+  "chapter": "Chapter 4: The Kiss, Correctly Filed (Full Scene)",
+  "narrator": "It is not an accident and it is not a movie. It is two people who have been arguing in the margins for six years finally, finally writing in the same hand.",
+  "text": "It happens the way true things happen: slightly off balance, entirely on purpose. Her hands come up to your shoulders with the ink-stained certainty of a woman who has waited six years. The kettle sings off-key and nobody minds. Odyssey supervises from the throne, tail flicking, which in cat is a standing ovation and a threat. When you pull back — you pull back — she rests her forehead against yours and breathlessly, wreckedly: 'Six years. Do you know what six years of margins does to a person?' 'Then let me spend the next eleven making up for all of them,' you say, and mean it with your whole rearranged cardiovascular system, and she laughs — that sharp bark — and kisses you again, and the rain, having done its dramatic work, finally stops, as if it too has read ahead and knows how it ends.",
+  "choices": [
+   {
+    "label": "'Stay. Tonight. The guest chair can take the beating.' (Fade — the lamp goes off.)",
+    "next": "fade_night"
+   },
+   {
+    "label": "'The manuscript. Eleven days. Let me write the last one with you in the room.'",
+    "next": "ignite"
+   },
+   {
+    "label": "'Ask me the real question, Ellis. The one under chapter nine.'",
+    "next": "ignite"
+   }
+  ]
+ },
+ "ignite": {
+  "chapter": "Chapter 5: Eleven Days, Ignited",
+  "narrator": "The manuscript gets written. It gets written differently now — with a counter, a kettle, a cat, and a woman who answers real questions with real questions and touches her knuckle to your knuckle across the pages like a metronome.",
+  "text": "Days three and four are a disaster, beautifully. She reads your paragraphs, says 'the dog in chapter one is obviously you,' and you say 'the dog is NOT me,' and she says 'he's the only character who leaves the house.' By day six you have eleven pages and a habit: tea at four, argument at six, and, whenever the cat demands it, silence — her hand in yours across the manuscript, fingers lacing and un-lacing like the tide of a very slow, very mutual burn. Day nine, 2 a.m., the shop lit like a lighthouse: she finds you pacing where chapter twelve should be, presses tea into your hands, and says the thing that unlocks the last act: 'The ceiling said nothing for four months. I am here. The story is real. Finish it.' You finish it at dawn, in handwriting that deteriorates like a beautiful scandal, and she reads the final page twice and folds it like a note she intends to keep forever — because it is.",
+  "choices": [
+   {
+    "label": "Hand her the manuscript. 'Dedication page. Read it first.' (Fade — morning, and after.)",
+    "next": "golden"
+   },
+   {
+    "label": "'One more night. The story is done. We are not.' (Fade — the lamp goes off.)",
+    "next": "fade_night"
+   },
+   {
+    "label": "Publish it first. Then ask. Slowly. Properly. In person.",
+    "next": "slow_publish"
+   }
+  ]
+ },
+ "fade_night": {
+  "ending": "THE GOLDEN ENDING: Ink and Ember",
+  "chapter": "★ THE GOLDEN ENDING ★",
+  "narrator": "THE END — or: the first page of the rest of it. The lamp went off at some point. The kettle, obligately, sang at dawn to an empty, tangled, happy room.",
+  "text": "The publisher gets the manuscript in eleven days flat, and calls it 'his best work, and notably warmer,' which is exactly what it is: a novel with a bookshop in every page and a woman in every margin. The dedication, on the copy she keeps, reads: FOR M.E. — WHO ARGUED WITH ME IN THE MARGINS FOR SIX YEARS AND THEN, BRAVER THAN ANY AUTHOR DESERVES, SAID YES OUT LOUD. The umbrella never gets returned; it lives by her door now, which is to say, by yours. Odyssey has a side of the counter by royal decree and a habit of sitting between the two of you at readings, which he considers, correctly, his job. And every rainy Tuesday, six years from now, a stranger will duck into Ellis & Co. — Hawthorne & Ellis, Fine Books, est. whenever two people stop arguing in the margins — step on something small and furious, and look up into eyes that have waited a long time to stop waiting. THE END.",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ },
+ "golden": {
+  "ending": "THE CO-AUTHORED ENDING",
+  "chapter": "★ THE CO-AUTHORED ENDING ★",
+  "narrator": "Two names on the cover. One cat on the copyright page. One umbrella, unreturned, by design.",
+  "text": "The next book has two names on the spine, and the critics call it 'a return to form,' which is what they say when they mean 'a fall into love.' You never hide from the rain again. You never hide from her either, which is the harder practice, and the better one. On the shelf of the shop — Hawthorne & Ellis, Fine Books — there is a small framed page: chapter nine, the honest one, margins alive with three pens and one heart. Under it, in her handwriting: 'SHE OPENED IT FROM THE INSIDE. — M.E., age nineteen, proven right.' Under that, in yours, added later, when you are both old and the kettle still sings off-key: 'AND HE STAYED. — E.H.' THE END — or: second printing. Your call.",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ },
+ "slow_publish": {
+  "ending": "THE LONG-WAY ENDING",
+  "chapter": "★ THE LONG-WAY ENDING ★",
+  "narrator": "You publish first. Then you ask. Slowly. Properly. In person. It turns out the slow way is the spicy way — because everything gets to happen twice.",
+  "text": "The book comes out on a Thursday. You ask her out on the Friday — not in a margin, not in a draft: in person, at her counter, with the rain doing its best impression of a chaperone. 'Dinner,' she says. 'Proper dinner. Not this tea-and-cat business.' 'Proper dinner,' you agree. And that is the secret, you realize, watching her smile across six months of courtship — the secret the margins took six years to teach: the slow way is not the safe way. The slow way is the way that makes the kiss, when it finally comes, take both your breaths. The umbrella still never gets returned. Some debts are better left warm. THE END — or: dessert. Your call.",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ }
+};
+
+const ENDING_IDS = Object.keys(STORY).filter(k => STORY[k].ending);
+
+let current = "start";
+let history = [];
+let choicesMade = 0;
+
+function foundEndings() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  catch(e) { return []; }
+}
+function saveEnding(id) {
+  const f = foundEndings();
+  if (!f.includes(id)) { f.push(id); localStorage.setItem(STORAGE_KEY, JSON.stringify(f)); }
+}
+
+function render(id) {
+  const node = STORY[id];
+  if (!node) { console.error("Missing node", id); return; }
+  current = id;
+
+  document.getElementById("chapter-tag").textContent = node.chapter;
+  document.getElementById("chapter-tag").className = "chapter-tag" + (node.ending ? " ending" : "");
+  document.getElementById("narrator").textContent = node.narrator || "";
+  document.getElementById("story-text").textContent = node.text;
+
+  const box = document.getElementById("choices");
+  box.innerHTML = "";
+  node.choices.forEach(ch => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = ch.label;
+    btn.onclick = () => {
+      history.push(current);
+      choicesMade++;
+      if (STORY[ch.next].ending) saveEnding(ch.next);
+      render(ch.next);
+    };
+    box.appendChild(btn);
+  });
+
+  document.getElementById("path-count").textContent = "Choices made: " + choicesMade;
+  document.getElementById("undo-btn").disabled = history.length === 0;
+  document.getElementById("endings-badge").textContent = foundEndings().length + " / " + ENDING_IDS.length + " endings";
+  renderEndingsDrawer();
+  window.scrollTo({top: 0, behavior: "smooth"});
+  if (autoNarrate) setTimeout(() => speakScene(id), 400);
+}
+
+function renderEndingsDrawer() {
+  const found = foundEndings();
+  const d = document.getElementById("endings-drawer");
+  d.innerHTML = "<b>YOUR ENDING COLLECTION</b><br>" + ENDING_IDS.map(id => {
+    const got = found.includes(id);
+    const name = got ? STORY[id].ending : "??? (secret)";
+    return '<span class="ending-chip ' + (got ? "found" : "unfound") + '">' + name + "</span>";
+  }).join("");
+}
+
+document.getElementById("undo-btn").onclick = () => {
+  if (!history.length) return;
+  const prev = history.pop();
+  choicesMade = Math.max(0, choicesMade - 1);
+  render(prev);
+};
+document.getElementById("endings-btn").onclick = () => {
+  document.getElementById("endings-drawer").classList.toggle("open");
+};
+
+/* ---------- Text-to-Speech ---------- */
+const ttsEnabled = ("speechSynthesis" in window);
+let autoNarrate = false;
+let ttsVoices = [];
+
+function loadVoices() {
+  if (ttsEnabled) ttsVoices = speechSynthesis.getVoices();
+}
+if (ttsEnabled) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickVoice() {
+  const prefs = [/Google UK English Female/i, /Microsoft Aria/i, /Microsoft Zira/i, /Samantha/i, /en[-_]GB/i, /en[-_]US/i, /en/i];
+  for (const p of prefs) {
+    const v = ttsVoices.find(v => p.test(v.name) || p.test(v.lang));
+    if (v) return v;
+  }
+  return null;
+}
+
+function speakScene(id) {
+  if (!ttsEnabled || !("SpeechSynthesisUtterance" in window)) return;
+  speechSynthesis.cancel();
+  const node = STORY[id];
+  const parts = [];
+  if (node.ending) parts.push("⭐ " + node.ending);
+  if (node.narrator) parts.push(node.narrator);
+  parts.push(node.text);
+  const utter = new SpeechSynthesisUtterance(parts.filter(Boolean).join(". "));
+  const v = pickVoice();
+  if (v) utter.voice = v;
+  utter.rate = parseFloat(document.getElementById("tts-rate").value);
+  utter.pitch = 1.05;
+  speechSynthesis.speak(utter);
+}
+
+function stopSpeech() {
+  if (ttsEnabled) speechSynthesis.cancel();
+}
+
+const ttsBtn = document.getElementById("tts-btn");
+ttsBtn.onclick = () => {
+  if (!ttsEnabled) { ttsBtn.textContent = "🔇 No TTS"; return; }
+  if (speechSynthesis.speaking) { stopSpeech(); ttsBtn.textContent = "🔊 Narrate"; }
+  else { speakScene(current); ttsBtn.textContent = "⏹ Stop"; setTimeout(() => { ttsBtn.textContent = "🔊 Narrate"; }, 400); }
+};
+document.getElementById("tts-auto-btn").onclick = function () {
+  autoNarrate = !autoNarrate;
+  this.textContent = autoNarrate ? "📢 Auto: ON" : "📢 Auto: OFF";
+  this.style.background = autoNarrate ? "#c9a227" : "";
+  if (!autoNarrate) stopSpeech(); else speakScene(current);
+};
+if (!ttsEnabled) ttsBtn.style.display = "none";
+
+render("start");
+</script>
+</body>
+</html>

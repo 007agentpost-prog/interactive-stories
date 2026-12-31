@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gloria McSparkle: The Pudding Paradox</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Georgia, serif;
+    background: linear-gradient(165deg, #26081c 0%, #3d0f2e 60%, #571540 100%);
+    min-height: 100vh; color: #fff0f5; padding: 24px 12px 60px;
+  }
+  .book {
+    max-width: 680px; margin: 0 auto; background: #2e0b22; border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.65); overflow: hidden; border: 1px solid #8a2560;
+  }
+  header { background: linear-gradient(150deg, #3d0f2e, #6b1244); color: #fff0f5; text-align: center; padding: 40px 24px 30px; border-bottom: 4px solid #ff5c8a; }
+  header h1 { font-size: 2rem; font-weight: 700; letter-spacing: .5px; line-height: 1.2; }
+  header .subtitle { margin-top: 10px; font-size: .95rem; opacity: .85; font-style: italic; }
+  .badges { margin-top: 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .badge { font-size: .78rem; padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,.08); border: 1px solid #ff5c8a66; }
+  .badge.gold { background: #ff5c8a; color: #3d0a1e; border-color: #ff5c8a; font-weight: bold; }
+  .main { padding: 28px 30px 20px; }
+  .chapter-tag { display: inline-block; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-size: .82rem; color: #ff9ab8; border-bottom: 2px solid #ff5c8a; padding-bottom: 4px; margin-bottom: 18px; }
+  .chapter-tag.ending { color: #ffd93b; border-color: #ffd93b; }
+  .narrator { font-style: italic; font-size: 1.08rem; color: #f5b8cc; line-height: 1.65; margin-bottom: 16px; border-left: 3px solid #ff5c8a; padding-left: 14px; }
+  .story-text { font-size: 1.05rem; line-height: 1.8; margin-bottom: 26px; }
+  .choices { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .choice-btn {
+    font-family: inherit; font-size: .98rem; text-align: left;
+    padding: 14px 18px; background: #4a1236; border: 1px solid #8a2560; border-left: 4px solid #ff5c8a;
+    border-radius: 8px; cursor: pointer; color: #fff0f5; transition: all .18s ease;
+  }
+  .choice-btn:hover { background: #ff5c8a; color: #fff; transform: translateX(6px); }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px solid #8a2560; padding-top: 16px; }
+  .ctrl-btn {
+    font-family: inherit; font-size: .88rem; padding: 7px 14px; background: #4a1236;
+    border: 1px solid #8a2560; border-radius: 20px; cursor: pointer; color: #f5b8cc; transition: background .15s;
+  }
+  .ctrl-btn:hover { background: #5c1843; }
+  .ctrl-btn:disabled { opacity: .45; cursor: default; }
+  .path-count { font-size: .85rem; color: #c07a99; font-style: italic; }
+  .endings-drawer { display: none; margin-top: 16px; padding: 14px; background: #6b1244; border: 1px dashed #8a2560; border-radius: 10px; font-size: .88rem; line-height: 2.1; }
+  .endings-drawer.open { display: block; }
+  .ending-chip { display: inline-block; padding: 3px 10px; border-radius: 14px; margin: 2px 4px 2px 0; font-size: .8rem; }
+  .ending-chip.found { background: #ff5c8a; color: #3d0a1e; }
+  .ending-chip.unfound { background: #4a1236; color: #c07a99; }
+  .footer-note { text-align: center; font-size: .8rem; font-style: italic; color: #c07a99; padding: 0 16px 22px; }
+
+</style>
+</head>
+<body>
+
+<div class="book">
+  <header>
+    <h1>Gloria McSparkle: The Pudding Paradox</h1>
+    <div class="subtitle">Spiced parody edition — the fun ban, the germ diary, and three years of unfiled forms</div>
+    <div class="badges">
+      <span class="badge">🌶️ Spiced parody</span>
+      <span class="badge">Enemies-to-lovers</span>
+      <span class="badge">One bed (it's a supply cot)</span>
+      <span class="badge gold" id="endings-badge">0 / 3 endings</span>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="chapter-tag" id="chapter-tag">Loading...</div>
+    <div class="narrator" id="narrator"></div>
+    <div class="story-text" id="story-text"></div>
+    <div class="choices" id="choices"></div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="undo-btn" disabled>&#8617; Undo</button>
+      <span class="path-count" id="path-count">Choices made: 0</span>
+      <button class="ctrl-btn" id="endings-btn">&#127942; Endings</button>
+      <button class="ctrl-btn" id="tts-btn" title="Read this page aloud">&#128266; Narrate</button>
+      <button class="ctrl-btn" id="tts-auto-btn" title="Automatically narrate each new chapter">&#128226; Auto: OFF</button>
+      <select class="ctrl-btn" id="tts-rate" title="Narration speed">
+        <option value="0.8">&#128034; Slow</option>
+        <option value="0.95" selected>&#128578; Normal</option>
+        <option value="1.25">&#128007; Fast</option>
+      </select>
+    </div>
+
+    <div class="endings-drawer" id="endings-drawer"></div>
+  </div>
+
+  <div class="footer-note">
+    Comedy-spice edition: enemies-to-lovers chaos, glitter-based romance, and a duck who votes with his whole webbed heart. An original parody.
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "gloria_spicy";
+const STORY = {
+ "start": {
+  "chapter": "Chapter 1: The Fun Ban (Romantic Terrors Edition)",
+  "narrator": "You are GLORIA McSPARKLE, lunch lady, chaos coordinator, and — this edition's dirty little secret — the ONLY person at Jerome Horwitz Elementary whom Principal Horace Von Germface cannot look at directly without his mustache twitching with GERMS. Or feelings.",
+  "text": "Principal Von Germface has banned FUN from the school. All of it. The children are doing homework-shaped funerals in the hallway. And you, Gloria, have a plan: nachos brewed with forty-seven energy drinks. BUT — and the diary in the supply closet will later confirm this — the REAL reason he banned fun is that fun makes him look at things. Things like: the lunch lady's laugh. The lunch lady's arms. The lunch lady's absolutely unfounded but extremely real opinion of his mustache. Tonight, the nachos are ready. Tonight, he marches into the cafeteria. And tonight, for the first time in eleven years, Von Germface forgets his evil speech because you are standing under the popcorn machine and the light is doing something criminal to your hair.",
+  "choices": [
+   {
+    "label": "Unleash the Turbo Nachos. Deal with the mustache consequences after.",
+    "next": "nachos"
+   },
+   {
+    "label": "Flirt back. On purpose. As a tactical weapon.",
+    "next": "flirt"
+   },
+   {
+    "label": "Sneak into the supply closet first (the DIARY is in there, Gloria. THE DIARY.)",
+    "next": "diary"
+   }
+  ]
+ },
+ "nachos": {
+  "chapter": "Chapter 2: Turbo Nachos, Turbo Feelings",
+  "narrator": "Three hundred kids eat the nachos. Three hundred kids VIBRATE. Principal Von Germface marches in — and stops dead, because the nachos have hit his shoe and also because you are laughing at him, right in his mustache, and it is the most beautiful disaster he has ever seen.",
+  "text": "'WHOA WHOA WHOA!' he starts — and then he sees your face. Up close. Laughing. Glittering with cheese popover dust like a snack-based goddess of chaos. His evil speech dies in his throat. 'You,' he says, and his voice does a thing it has never done in eleven years of institutional menace: it goes SOFT. 'You are the only person in this building who has never once filed a form at me.' The children, vibrating, begin the floss. He stands there in the middle of it, mustache twitching, and you realize with the full power of your chaos coordinator brain: the man banned FUN because FUN is the only subject he cannot lecture about without thinking of you. 'This is UNAUTHORIZED,' he whispers. 'This is UNAUTHORIZED AND I HAVE WATCHED YOU FROM THE OFFICE WINDOW FOR THREE YEARS AND I HAVE NEVER ONCE FILED A FORM BECAUSE—' The intercom, blessedly, explodes.",
+  "choices": [
+   {
+    "label": "Let the intercom explode. Then ask him: 'Because WHAT, Horace?'",
+    "next": "confess_mustache"
+   },
+   {
+    "label": "Throw a cheese popover at the intercom AND at his mustache. Priorities.",
+    "next": "popover"
+   },
+   {
+    "label": "Blush so hard the glitter in the cheese reacts. (It does. It really does.)",
+    "next": "glitter_accident"
+   }
+  ]
+ },
+ "flirt": {
+  "chapter": "Chapter 2: Tactical Flirtation, Deployed",
+  "narrator": "You deploy flirtation as a weapon of mass destruction. Principal Von Germface, a man who has bottled germs for sport, has no defense against it whatsoever. This is about to become a problem for BOTH of you.",
+  "text": "'Principal Von Germface,' you purpuss, leaning on the serving line like the line owes you money, 'banning fun seems like a YOU problem, not a STUDENT problem.' His mustache does a full backflip. 'I— the— the regulations—' 'Regulations,' you repeat, savoring it, stepping closer. The popcorn machine pops between you like a chaperone. 'Since when does a man who bottles GERMS for a living care about regulations, Horace?' He is reciting something. You lean in. He stops. The whole cafeteria — vibrating children excluded — leans in too. 'Since,' he says, very quietly, mustache twitching with absolutely uncontrollable germs-feelings, 'someone made the building feel like a place instead of a holding cell for joy. Since approximately three years.' He covers it instantly: 'CONFISCATE THE NACHOS!' But it is too late. The diary in the supply closet has been witnessing everything.",
+  "choices": [
+   {
+    "label": "'Three years, Horace? Say the rest of it. Here. Now. In front of the vibrating children.'",
+    "next": "confess_mustache"
+   },
+   {
+    "label": "Take the confiscated nacho. Feed it to him. Treaty terms.",
+    "next": "popover"
+   },
+   {
+    "label": "Retreat to the supply closet to prepare. (THE DIARY IS IN THERE.)",
+    "next": "diary"
+   }
+  ]
+ },
+ "diary": {
+  "chapter": "Chapter 2: The Germ Diary of DOOM (Romance Division)",
+  "narrator": "You break into the supply closet. You find the diary. Page 47 changes the entire power structure of the tri-county area.",
+  "text": "Page 47: 'Banned joy again. The lunch lady laughed at my mustache today. The laugh was UNAUTHORIZED. I have not stopped hearing it. I have transcribed it. It is on page 12 of this diary. Also I own 12 hats. None of them are duck hats.' Page 48: a drawing. Of you. Holding a popover like a scepter. Captioned: 'THE MUSTACHE TWITCHES WHEN SHE IS NEAR. THIS IS MEDICALLY IMPOSSIBLE. I AM CONSULTING A DOCTOR (THE MUSTACHE). THE MUSTACHE SAYS: IT IS NOT IMPOSSIBLE. IT IS INEVITABLE.' Page 49, in handwriting that has clearly been crying: 'P.S. If you are reading this, Gloria, I have a surprise. I love ducks. I have a DECOY DUCK. And honestly? The fun ban was because I was lonely, and because every time you walk into that cafeteria the only thing I cannot bottle, cannot regulate, and cannot file is—' The page ends in a mustache-shaped smudge. That is either ink or a tissue.",
+  "choices": [
+   {
+    "label": "Close the diary. Go back there. Finish his sentence FOR him.",
+    "next": "confess_mustache"
+   },
+   {
+    "label": "Read page 50. There is ALWAYS a page 50.",
+    "next": "page50"
+   },
+   {
+    "label": "Take the diary to the cafeteria as a negotiating chip. Weaponized romance.",
+    "next": "popover"
+   }
+  ]
+ },
+ "popover": {
+  "chapter": "Chapter 3: Direct Hit, Secondary Target: The Mustache",
+  "narrator": "The cheese popover SMACKS the intercom. It now only plays polka. But the SECOND popover — the one you aimed at his mustache — lands with the precision of a woman who has fed three hundred children and studied one principal for three years.",
+  "text": "Von Germface stands in popover dust, mustache drooping with cheese and realization, while the intercom oompa-loops and three hundred vibrating children floss around him like a sugar-fueled Greek chorus. 'You,' he says, and the word comes out wrecked. 'You have POWDERED my mustache. In my cafeteria. During an UNAUTHORIZED FUN event.' 'Your mustache had it coming,' you say, and your voice does not shake, which surprises you as much as it surprises him. He is quiet for a long moment. Then, very formally, like a man reading a proclamation: 'Gloria McSparkle. I have banned fun for eleven years because fun is the only subject I cannot speak about without looking at you. The mustache conspired. The mustache always conspires. I am surrendering the ban, the intercom, and — if you will have it — approximately all of my remaining dignity.' The polka intercom plays on. The children cheer. The decoy duck, from nowhere, quacks. It was always going to come to this.",
+  "choices": [
+   {
+    "label": "'Surrender the dignity. Keep the mustache. And take me to pudding.'",
+    "next": "pudding_date"
+   },
+   {
+    "label": "'Three years, Horace. You never filed a single form. Why?'",
+    "next": "confess_mustache"
+   },
+   {
+    "label": "Kiss him. In the popover dust. In front of the chorus. For the children's morale.",
+    "next": "kiss_dust"
+   }
+  ]
+ },
+ "glitter_accident": {
+  "chapter": "Chapter 3: The Glitter Reaction",
+  "narrator": "You blush so hard that the glitter in the cheese popover dust REACTS. Scientifically. Legally. Emotionally. The cafeteria becomes a discotheque and Von Germface becomes a man.",
+  "text": "The glitter ignites — not literally, but close enough: your flush plus the cheese-glitter plus three hundred vibrating children equals a golden snowfall that coats the cafeteria, the principal, and the intercom in permanent sparkle. Von Germface stands in it like a war deity of baked goods. 'MY SUIT,' he announces, and then stops, because the suit is, objectively, the most alive it has ever been. 'My suit is GLORIOUS,' he amends, in a voice that has betrayed him. The children floss through the glitter. You are laughing so hard you have to hold the serving line. He watches you laugh — really watches, mustache twitching with uncontrollable germs-feelings — and says the thing eleven years of evil have been compressing into one syllable: 'Oh. It is YOU. It was always going to be you. The mustache knew. The mustache has ALWAYS known.' The decoy duck waddles in. Everyone agrees this is normal now.",
+  "choices": [
+   {
+    "label": "'The mustache knew. Then propose something, mustache-man. Properly.'",
+    "next": "confess_mustache"
+   },
+   {
+    "label": "Fire the backup glitter cannon at the CEILING. Celebration first. Romance second.",
+    "next": "kiss_dust"
+   },
+   {
+    "label": "Offer him a napkin. It has stripes. It matches his mustache. It is FATE.",
+    "next": "pudding_date"
+   }
+  ]
+ },
+ "confess_mustache": {
+  "chapter": "Chapter 4: The Confession, Formally Filed",
+  "narrator": "He confesses. It is the most vulnerable a man who bottles germs for a living has ever been, and you hold it like a popover: carefully, and with full intention of eating it.",
+  "text": "'Three years,' Von Germface says, standing in the golden snowfall of his own surrender, 'ago you walked into this cafeteria with a popcorn machine maintenance log and you said GOOD MORNING, HORACE. Not Principal. Not sir. HORACE. And I have not been able to file a single form about you since, because every form I write comes out the same: SHE LAUGHED TODAY. THE MUSTACHE TWITCHED. THE NACHOS ARE SAFE.' He rubs his muzzle — it is a mustache, but he rubs it like a face. 'I banned fun because fun is you, Gloria. Fun is the thing I cannot regulate and cannot bottle and cannot—' The intercom explodes again, because the universe has a sense of timing. '—cannot FILE,' he finishes, deaf and doomed and utterly, catastrophically sincere. Three hundred children stop vibrating for exactly one sentence. It is the sentence: 'KISS HIM, GLORIA.'",
+  "choices": [
+   {
+    "label": "Kiss him. The children voted. The children are NEVER wrong.",
+    "next": "kiss_dust"
+   },
+   {
+    "label": "'File this: Gloria McSparkle accepts. Terms: pudding, Tuesdays, and the duck.'",
+    "next": "pudding_date"
+   },
+   {
+    "label": "'You cannot FILE me, Horace. But you can ASK. Ask properly.'",
+    "next": "page50"
+   }
+  ]
+ },
+ "page50": {
+  "chapter": "Chapter 4: Page 50",
+  "narrator": "There is always a page 50. Page 50 is where the mustache stops conspiring and starts speaking for itself.",
+  "text": "The diary, produced like evidence in a trial that both sides want won, falls open to page 50 on its own, because the universe is a matchmaker at this point. Page 50 reads, in handwriting that trembles: 'The surprise: I love ducks. I have a decoy duck. AND — the real surprise — I have been writing this diary for eleven years and every single page is about the lunch lady. Every page. The mustache did not conspire. The mustache is a WIDOW. My wife left me for a man who files forms. I raised two duck-adjacent children and one mustache on my own and then GLORIA McSPARKLE WALKED IN WITH A POPCORN LOG AND SAID GOOD MORNING, HORACE.' The cafeteria is very quiet. The decoy duck, from the corner, quacks: 'MARRY HER.' Even the intercom stops oompa-looping out of respect.",
+  "choices": [
+   {
+    "label": "'Horace. Marry me. On Tuesdays. Pudding is the rehearsal dinner.'",
+    "next": "pudding_date"
+   },
+   {
+    "label": "Kiss him before the duck can propose again. The duck has a point, but still.",
+    "next": "kiss_dust"
+   },
+   {
+    "label": "Adopt the duck first. THEN discuss marriage. Priorities, Horace.",
+    "next": "golden"
+   }
+  ]
+ },
+ "pudding_date": {
+  "ending": "THE PUDDING TRUCE (MARRIAGE-ISH) ENDING",
+  "chapter": "★ THE PUDDING TRUCE ★",
+  "narrator": "The fun ban is lifted. The pudding club is founded. The marriage is technically a treaty, which in this school is the highest form of romance.",
+  "text": "The wedding is in the cafeteria, because of course it is. Three hundred children — fully vibrating, fully healed — serve as the reception, and the vows are filed as a formal school document and stamped APPROVED WITH FEELINGS. Von Germface wears a striped napkin as a boutonniere. The decoy duck gives away the bride, which is you, which the duck considers a promotion. Gloria McSparkle, Lunch Lady, Chaos Coordinator, and now Mrs. Von Germface-ish, takes her vows under the popcorn machine, and when she says 'I love you, you germy monster,' the mustache twitchs — not with germs. With joy. The fun ban is never reinstated. The pudding club meets Tuesdays. The duck is made Hall Monitor, then Deputy, then, eventually, Superintendent, because in this district the duck is the only one who ever voted with his whole webbed heart. THE END — or: honey, your mustache is glittering. Your call.",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ },
+ "kiss_dust": {
+  "ending": "THE GOLDEN ENDING: Poparazzi",
+  "chapter": "★ THE GOLDEN ENDING ★",
+  "narrator": "THE END. The kiss happened in glitter, in popover dust, in front of a flossing chorus and a quacking duck, and the school paper called it 'a gastronomic incident,' which is wrong but captures the sentiment.",
+  "text": "The kiss tastes like cheese and energy drinks and three years of unfiled forms. The intercom, briefly, plays a love song instead of polka, which nobody questions, because on this ship — on THIS cafeteria — nothing is normal and that is the point. Von Germface pulls back, mustache literally sparkling, and says the first fully-regulated sentence of his life: 'Gloria McSparkle. Consider this a filing. PERMANENT.' 'Filed where, Horace?' 'In the diary,' he says, 'page 51. Right after GOOD MORNING.' The children cheer. The duck quacks approval. The glitter settles into every carpet tile of Jerome Horwitz Elementary School and will be there, chemically, emotionally, permanently, until the building is demolished — which it never is, because the school board is afraid of the mustache. THE END. (Page 51, for the record, says: SHE LAUGHED. THE MUSTACHE twitched. THE NACHOS — AND EVERYTHING ELSE — ARE SAFE.)",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ },
+ "golden": {
+  "ending": "THE DUCK-FIRST ENDING (secret)",
+  "chapter": "★ SECRET: THE DUCK FIRST ★",
+  "narrator": "You adopted the duck BEFORE discussing marriage. In this school, that is either the correct order or the only correct order.",
+  "text": "The duck — Deputy Waddles, Esq. — is adopted at a ceremony that takes eleven minutes and includes one (1) napkin, one (1) mustache blessing, and zero (0) forms, because forms are banned, because fun is back, because Gloria McSparkle said so and the universe has agreed. Only THEN does Von Germface, on one knee in the glitter, ask the question: 'Marry me? Tuesdays. Pudding. The duck gets a vote.' The duck votes yes, obviously, webbed and thunderous. The wedding happens in the cafeteria. The vows are filed as APPROVED WITH FEELINGS. And page 51 of the Germ Diary, which is now a school treasure, reads: 'MARRIED. THE MUSTACHE TWITCHED. THE DUCK VOTED. THE NACHOS ARE ETERNAL.' Jerome Horwitz Elementary wins the district award for Most Functional Family. The trophy is edible. It is always a nacho. THE END.",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ }
+};
+
+const ENDING_IDS = Object.keys(STORY).filter(k => STORY[k].ending);
+
+let current = "start";
+let history = [];
+let choicesMade = 0;
+
+function foundEndings() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  catch(e) { return []; }
+}
+function saveEnding(id) {
+  const f = foundEndings();
+  if (!f.includes(id)) { f.push(id); localStorage.setItem(STORAGE_KEY, JSON.stringify(f)); }
+}
+
+function render(id) {
+  const node = STORY[id];
+  if (!node) { console.error("Missing node", id); return; }
+  current = id;
+
+  document.getElementById("chapter-tag").textContent = node.chapter;
+  document.getElementById("chapter-tag").className = "chapter-tag" + (node.ending ? " ending" : "");
+  document.getElementById("narrator").textContent = node.narrator || "";
+  document.getElementById("story-text").textContent = node.text;
+
+  const box = document.getElementById("choices");
+  box.innerHTML = "";
+  node.choices.forEach(ch => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = ch.label;
+    btn.onclick = () => {
+      history.push(current);
+      choicesMade++;
+      if (STORY[ch.next].ending) saveEnding(ch.next);
+      render(ch.next);
+    };
+    box.appendChild(btn);
+  });
+
+  document.getElementById("path-count").textContent = "Choices made: " + choicesMade;
+  document.getElementById("undo-btn").disabled = history.length === 0;
+  document.getElementById("endings-badge").textContent = foundEndings().length + " / " + ENDING_IDS.length + " endings";
+  renderEndingsDrawer();
+  window.scrollTo({top: 0, behavior: "smooth"});
+  if (autoNarrate) setTimeout(() => speakScene(id), 400);
+}
+
+function renderEndingsDrawer() {
+  const found = foundEndings();
+  const d = document.getElementById("endings-drawer");
+  d.innerHTML = "<b>YOUR ENDING COLLECTION</b><br>" + ENDING_IDS.map(id => {
+    const got = found.includes(id);
+    const name = got ? STORY[id].ending : "??? (secret)";
+    return '<span class="ending-chip ' + (got ? "found" : "unfound") + '">' + name + "</span>";
+  }).join("");
+}
+
+document.getElementById("undo-btn").onclick = () => {
+  if (!history.length) return;
+  const prev = history.pop();
+  choicesMade = Math.max(0, choicesMade - 1);
+  render(prev);
+};
+document.getElementById("endings-btn").onclick = () => {
+  document.getElementById("endings-drawer").classList.toggle("open");
+};
+
+/* ---------- Text-to-Speech ---------- */
+const ttsEnabled = ("speechSynthesis" in window);
+let autoNarrate = false;
+let ttsVoices = [];
+
+function loadVoices() {
+  if (ttsEnabled) ttsVoices = speechSynthesis.getVoices();
+}
+if (ttsEnabled) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickVoice() {
+  const prefs = [/Google UK English Female/i, /Microsoft Aria/i, /Microsoft Zira/i, /Samantha/i, /en[-_]GB/i, /en[-_]US/i, /en/i];
+  for (const p of prefs) {
+    const v = ttsVoices.find(v => p.test(v.name) || p.test(v.lang));
+    if (v) return v;
+  }
+  return null;
+}
+
+function speakScene(id) {
+  if (!ttsEnabled || !("SpeechSynthesisUtterance" in window)) return;
+  speechSynthesis.cancel();
+  const node = STORY[id];
+  const parts = [];
+  if (node.ending) parts.push("⭐ " + node.ending);
+  if (node.narrator) parts.push(node.narrator);
+  parts.push(node.text);
+  const utter = new SpeechSynthesisUtterance(parts.filter(Boolean).join(". "));
+  const v = pickVoice();
+  if (v) utter.voice = v;
+  utter.rate = parseFloat(document.getElementById("tts-rate").value);
+  utter.pitch = 1.05;
+  speechSynthesis.speak(utter);
+}
+
+function stopSpeech() {
+  if (ttsEnabled) speechSynthesis.cancel();
+}
+
+const ttsBtn = document.getElementById("tts-btn");
+ttsBtn.onclick = () => {
+  if (!ttsEnabled) { ttsBtn.textContent = "🔇 No TTS"; return; }
+  if (speechSynthesis.speaking) { stopSpeech(); ttsBtn.textContent = "🔊 Narrate"; }
+  else { speakScene(current); ttsBtn.textContent = "⏹ Stop"; setTimeout(() => { ttsBtn.textContent = "🔊 Narrate"; }, 400); }
+};
+document.getElementById("tts-auto-btn").onclick = function () {
+  autoNarrate = !autoNarrate;
+  this.textContent = autoNarrate ? "📢 Auto: ON" : "📢 Auto: OFF";
+  this.style.background = autoNarrate ? "#ff5c8a" : "";
+  if (!autoNarrate) stopSpeech(); else speakScene(current);
+};
+if (!ttsEnabled) ttsBtn.style.display = "none";
+
+render("start");
+</script>
+</body>
+</html>

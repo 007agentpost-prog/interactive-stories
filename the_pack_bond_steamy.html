@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Pack Bond: Ember & Ash</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Georgia, serif;
+    background: linear-gradient(165deg, #120a14 0%, #241026 60%, #38122c 100%);
+    min-height: 100vh; color: #f4e6ec; padding: 24px 12px 60px;
+  }
+  .book {
+    max-width: 680px; margin: 0 auto; background: #1c0f18; border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.65); overflow: hidden; border: 1px solid #5c2742;
+  }
+  header { background: linear-gradient(150deg, #1a0f1e, #3d1230); color: #f4e6ec; text-align: center; padding: 40px 24px 30px; border-bottom: 4px solid #e05a6c; }
+  header h1 { font-size: 2rem; font-weight: 700; letter-spacing: .5px; line-height: 1.2; }
+  header .subtitle { margin-top: 10px; font-size: .95rem; opacity: .85; font-style: italic; }
+  .badges { margin-top: 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .badge { font-size: .78rem; padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,.08); border: 1px solid #e05a6c66; }
+  .badge.gold { background: #e05a6c; color: #3d0a14; border-color: #e05a6c; font-weight: bold; }
+  .main { padding: 28px 30px 20px; }
+  .chapter-tag { display: inline-block; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-size: .82rem; color: #f09aab; border-bottom: 2px solid #e05a6c; padding-bottom: 4px; margin-bottom: 18px; }
+  .chapter-tag.ending { color: #f0b45e; border-color: #f0b45e; }
+  .narrator { font-style: italic; font-size: 1.08rem; color: #d9a8b8; line-height: 1.65; margin-bottom: 16px; border-left: 3px solid #e05a6c; padding-left: 14px; }
+  .story-text { font-size: 1.05rem; line-height: 1.8; margin-bottom: 26px; }
+  .choices { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .choice-btn {
+    font-family: inherit; font-size: .98rem; text-align: left;
+    padding: 14px 18px; background: #2a1424; border: 1px solid #5c2742; border-left: 4px solid #e05a6c;
+    border-radius: 8px; cursor: pointer; color: #f4e6ec; transition: all .18s ease;
+  }
+  .choice-btn:hover { background: #e05a6c; color: #fff; transform: translateX(6px); }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px solid #5c2742; padding-top: 16px; }
+  .ctrl-btn {
+    font-family: inherit; font-size: .88rem; padding: 7px 14px; background: #2a1424;
+    border: 1px solid #5c2742; border-radius: 20px; cursor: pointer; color: #d9a8b8; transition: background .15s;
+  }
+  .ctrl-btn:hover { background: #3d1c31; }
+  .ctrl-btn:disabled { opacity: .45; cursor: default; }
+  .path-count { font-size: .85rem; color: #9c7186; font-style: italic; }
+  .endings-drawer { display: none; margin-top: 16px; padding: 14px; background: #3d1230; border: 1px dashed #5c2742; border-radius: 10px; font-size: .88rem; line-height: 2.1; }
+  .endings-drawer.open { display: block; }
+  .ending-chip { display: inline-block; padding: 3px 10px; border-radius: 14px; margin: 2px 4px 2px 0; font-size: .8rem; }
+  .ending-chip.found { background: #e05a6c; color: #3d0a14; }
+  .ending-chip.unfound { background: #2a1424; color: #9c7186; }
+  .footer-note { text-align: center; font-size: .8rem; font-style: italic; color: #9c7186; padding: 0 16px 22px; }
+
+</style>
+</head>
+<body>
+
+<div class="book">
+  <header>
+    <h1>The Pack Bond: Ember & Ash</h1>
+    <div class="subtitle">Steamy edition — fated mates, five ancient wolves, and a bond the moon wrote three generations ago</div>
+    <div class="badges">
+      <span class="badge">🌶️ Steamy edition</span>
+      <span class="badge">Fated mates</span>
+      <span class="badge">Why choose</span>
+      <span class="badge gold" id="endings-badge">0 / 4 endings</span>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="chapter-tag" id="chapter-tag">Loading...</div>
+    <div class="narrator" id="narrator"></div>
+    <div class="story-text" id="story-text"></div>
+    <div class="choices" id="choices"></div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="undo-btn" disabled>&#8617; Undo</button>
+      <span class="path-count" id="path-count">Choices made: 0</span>
+      <button class="ctrl-btn" id="endings-btn">&#127942; Endings</button>
+      <button class="ctrl-btn" id="tts-btn" title="Read this page aloud">&#128266; Narrate</button>
+      <button class="ctrl-btn" id="tts-auto-btn" title="Automatically narrate each new chapter">&#128226; Auto: OFF</button>
+      <select class="ctrl-btn" id="tts-rate" title="Narration speed">
+        <option value="0.8">&#128034; Slow</option>
+        <option value="0.95" selected>&#128578; Normal</option>
+        <option value="1.25">&#128007; Fast</option>
+      </select>
+    </div>
+
+    <div class="endings-drawer" id="endings-drawer"></div>
+  </div>
+
+  <div class="footer-note">
+    R-tier steamy edition: tension, claiming, and fade-to-black. No explicit scenes — the fire does the work. An original interactive wolf-tale.
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "packbond_steamy";
+const STORY = {
+ "start": {
+  "chapter": "Chapter 1: The Mate-Night",
+  "narrator": "You are CAL VEYRA, twenty-three, rejected by the Silverfang Pack for having no wolf-blood. Tonight the moon rises — and five ancient wolves find you in the treeline, and one of them stops breathing.",
+  "text": "The clearing smells of pine and rain and something older. Five wolves surround you: storm-grey, black, rust, white, and a pup. But it is the storm-grey alpha — KAEV — who goes rigid, whose pupils blow wide in the moonlight, whose voice enters your skull like a hand closing gently around yours: 'Oh. OH. The ember is MINE. The moon knew. The moon always knew.' The bond SNAPS into place before you can run — not a proposal this time. A recognition. Five hearts beat suddenly in time with yours, and under all of them, one voice, rough with a century of loneliness: 'Run if you must, little ember. It only makes the catching sweeter.'",
+  "choices": [
+   {
+    "label": "Run. (He said it makes the catching sweeter. Run anyway.)",
+    "next": "run"
+   },
+   {
+    "label": "Stand your ground: 'Neither of us said yes yet, alpha.'",
+    "next": "stand"
+   },
+   {
+    "label": "Let the bond take you. Close your eyes. Fall backward into the leaves.",
+    "next": "fall"
+   }
+  ]
+ },
+ "run": {
+  "chapter": "Chapter 2: You Cannot Outrun a Mate-Bond",
+  "narrator": "You run. The forest blurs. And yet — with every step, the bond PULLS, gold-hot at your sternum, like a hook in air. After a mile, you collide with a wall of storm-grey fur.",
+  "text": "KAEV. Of course it is KAEV. He did not chase. He simply... was where the forest ended, breathing hard, eyes glowing like banked fire, and when the bond lashed around you both he made a sound you will never forget — a growl that folds into a shudder, a predator's snarl going liquid with relief. 'You ran four miles,' he says in your mind, his muzzle brushing the pulse of your throat — not biting. Asking. 'Do you know what that felt like? Every step away, ringing here like a bell? Come back to the den with me, ember, and I will spend the rest of my lives making it up to you.' Behind him, in the treeline, you hear four wolves settle in — a circle, an audience, a family waiting to see what you do with their alpha's whole heart.",
+  "choices": [
+   {
+    "label": "'Tell me what I'm agreeing to. All of it. Then we go back.'",
+    "next": "terms"
+   },
+   {
+    "label": "Step closer. Press your forehead to his muzzle. 'I'm not going anywhere.'",
+    "next": "first_night"
+   },
+   {
+    "label": "'Why me? Five of you — and the moon picked ME?'",
+    "next": "why_me"
+   }
+  ]
+ },
+ "stand": {
+  "chapter": "Chapter 2: The Ember Sets Its Own Terms",
+  "narrator": "You plant your feet. Five alphas-worth of wolf stares you down. One of them, the storm-grey one, is visibly fighting himself not to crowd you.",
+  "text": "'Neither of us said yes yet,' you repeat, and the clearing goes very quiet, and then KAEV — ancient, terrible, six hundred pounds of apex predator — sits down in the leaves like a scolded dog. 'Correct,' he rumbles, and his voice shakes. 'The bond is real. The claiming is not yet. A mate-bond forced is no bond at all, and the Shadowpaw Pack has waited three generations for an ember — we will not ruin one with impatience.' The rust-furred she-wolf huffs a laugh. 'HE IS THE MOST DANGEROUS WOLF IN FOUR VALLEYS,' she announces to the others, 'AND HE IS SITTING ON A ROCK LIKE A LIBRARY BOOK.' 'SHE IS RIGHT,' KAEV agrees, without a hint of shame, eyes never leaving yours. 'I am whatever keeps you listening, ember. What are your terms?'",
+  "choices": [
+   {
+    "label": "'My terms: no claiming without a yes. Court me first. properly.'",
+    "next": "terms"
+   },
+   {
+    "label": "'Terms? For a bond the moon already signed? ...Sit closer, alpha.'",
+    "next": "first_night"
+   },
+   {
+    "label": "Ask the quiet white wolf — SELLA — why the moon chose you.",
+    "next": "why_me"
+   }
+  ]
+ },
+ "fall": {
+  "chapter": "Chapter 2: Down Into the Leaves",
+  "narrator": "You close your eyes and fall backward, and the forest catches you — roots and needles and, finally, arms like a landslide: KAEV, cradling you, heart thundering in his chest like a drum circle.",
+  "text": "The bond settles around you like a warm tide, and through it you feel them all — not just KAEV. RAVNA's astonishment. BRON's delighted howl. SELLA's quiet 'there you are.' Even PIP, the pup, pressed against your calf, humming your name like a lullaby he was always going to sing. And KAEV, above you, voice wrecked: 'Three generations, ember. Three generations of wolves waiting for the moon to light someone, and when it finally did, I was the one standing closest.' His thumb — impossibly gentle for a hand that could crush stone — traces your jaw. 'Last chance to run,' he whispers. 'I won't ask twice. But I will wait forever.'",
+  "choices": [
+   {
+    "label": "Pull him down into the kiss. The bond flares gold.",
+    "next": "first_night"
+   },
+   {
+    "label": "'Wait. Talk to me first. Who am I to all of you?'",
+    "next": "why_me"
+   },
+   {
+    "label": "'Forever is a big word. Tell me what forever looks like.'",
+    "next": "terms"
+   }
+  ]
+ },
+ "why_me": {
+  "chapter": "Chapter 3: Three Generations of Waiting",
+  "narrator": "The story, it turns out, is older than the rejection, older than the pack, older than you — and it ends, as these things do, with a name spoken like a prayer.",
+  "text": "SELLA speaks, and her voice is snow falling on a grave: 'The first ember was our mother. She was human, and she burned so steady the whole pack was warmed by it, and when she died the moon promised: another would come. Three generations of wolves have loved the idea of an ember. Only KAEV loved the possibility of one as a PERSON.' KAEV's voice comes next, low: 'Because you are the one who left food at the rejected gate. Every night for a year. For orphans who threw stones at you.' The bond pulses — and suddenly you feel it from the inside: his century of loneliness, his fear that the promise was a lie, and now, now you, standing in the leaves smelling of rain and kindness. 'So yes,' he says. 'The moon chose you. But choosing you — that is mine to do, every day, for as long as you let me.'",
+  "choices": [
+   {
+    "label": "'Then let me choose you back. Start with dinner. End with... whatever this is.'",
+    "next": "first_night"
+   },
+   {
+    "label": "'All of you waited. What about RAVNA? BRON? SELLA? What do THEY want?'",
+    "next": "pack_wants"
+   },
+   {
+    "label": "'I was rejected for having no wolf-blood. And the moon sent five wolves. Make sense of it.'",
+    "next": "terms"
+   }
+  ]
+ },
+ "terms": {
+  "chapter": "Chapter 3: The Courtship Contract",
+  "narrator": "You write the terms of your own heart, and the most dangerous alpha in four valleys signs them with a paw print and a promise.",
+  "text": "The terms, as it turns out, matter to him more than they should. 'No claiming without a spoken yes,' you say, and KAEV nods slowly. 'Agreed.' 'No pack politics using me against the Silverfangs.' 'Agreed — though the valley will regret your name eventually, and I will not stop it.' 'Court me. In the open. In front of all five of you, so I know what I'm walking into.' He laughs — a rockslide with feelings — and the sound goes through the bond and settles in your chest like sunlight. 'Ember,' he says, 'you have no idea what you are asking for. The courtship of the Shadowpaw Pack is a war five wolves are waging over one human's heart. You will not survive it un-loved.' BRON, loudly, from the treeline: 'I BEAT YOU TO IT WITH CINNAMON BREAD, BY THE WAY. I LET HIM THINK HE WON.' RAVNA: 'NO ONE LETS YOU THINK ANYTHING, BRON.'",
+  "choices": [
+   {
+    "label": "'Good. I want to be loved badly and loudly. Take me home, alpha.'",
+    "next": "first_night"
+   },
+   {
+    "label": "'Five of you. Explain the pack's side of this — all of it, tonight.'",
+    "next": "pack_wants"
+   },
+   {
+    "label": "Kiss him before he can add one more clause.",
+    "next": "first_night"
+   }
+  ]
+ },
+ "pack_wants": {
+  "chapter": "Chapter 3: What the Pack Wants",
+  "narrator": "One by one, in the firelight, five wolves tell you what it means to be bonded to an ember. None of them lie. That is the terrifying part.",
+  "text": "RAVNA goes first, blunt as a whetted knife: 'I want a pack that stops pretending it is fine. The ember sees through us. It is uncomfortable. I am going to be bonded anyway.' BRON: 'JOY. LOUD JOY. SOMEONE TO LAUGH AT MY DEEP THINGS.' SELLA is last, and her voice is so quiet you feel it in your teeth: 'I want to stop watching the treeline. For the first time in my life, I want to look at the fire instead of the dark.' And KAEV — KAEV says nothing at all. He simply takes your hand, presses it to the scar on his muzzle where the first ember's memory lives, and the bond shows you: a century of waiting, and one sentence, repeated like a heartbeat: please. please. please let it be you. The fire pops. Nobody breathes.",
+  "choices": [
+   {
+    "label": "'Then let me be yours. All of you. Start tonight.'",
+    "next": "first_night"
+   },
+   {
+    "label": "'KAEV. Look at me. ...Say it properly. The old words.'",
+    "next": "old_words"
+   },
+   {
+    "label": "Tear up. 'This is too much, too fast. Give me the den, the fire — and time.'",
+    "next": "slow_burn"
+   }
+  ]
+ },
+ "old_words": {
+  "chapter": "Chapter 4: The Old Words",
+  "narrator": "There are words older than any pack. You know them. You have always known them. KAEV knows too — and his hands are shaking.",
+  "text": "He begins them low, in the wolf-tongue, and you answer — and the words arrive in your mind like memories of things that haven't happened yet, which is exactly what a mate-bond is. The bond IRIZES: gold at the edges, ember-bright at the center, five hearts becoming one hearth. KAEV's forehead rests against yours, and for the first time the alpha of the Shadowpaw Pack sounds like what he is — a wolf who waited his whole life. 'Ember,' he says, and the word is a name now, YOUR name, in the oldest tongue. 'Claim me or don't. But say it while I can still hear my own thoughts.' The pup howls — a howl of recognition, of homecoming. Somewhere in the dark, the Silverfang valley's border-bells begin, very softly, to ring. The moon, which has been listening all along, considers you.",
+  "choices": [
+   {
+    "label": "'I claim you. Heart, hearth, and hubris, KAEV of the Shadowpaw.'",
+    "next": "fade_night"
+   },
+   {
+    "label": "'Claim ME first, alpha. Show me what a mate-bond feels like from the inside.'",
+    "next": "first_night"
+   },
+   {
+    "label": "'Not tonight. Tonight: the den, the fire, and five wolves who learn to share a blanket.'",
+    "next": "slow_burn"
+   }
+  ]
+ },
+ "first_night": {
+  "chapter": "Chapter 4: The Den, the Fire, the Five of You",
+  "narrator": "The den is warm. The fire is low. The bond hums between you like a struck bell that never stops ringing — and KAEV asks, one more time, because he always asks.",
+  "text": "'Last chance,' he murmurs, his breath warm against your mouth, his great hand cupping your face like something fragile and furnace-hot all at once. 'Say the word, ember, and I will spend every life I have making sure you never doubt why I'm holding you like this.' The bond shows you the answer before you speak: not just his want — his TERROR of it, his century of waiting folded into one trembling wolf asking permission. RAVNA has already banked the fire higher. BRON has produced cinnamon bread, because of course he has. SELLA posts herself at the den's mouth — not a guard tonight. A hostess. PIP falls asleep against your knee, mid-hum. You look at five wolves holding their breath.",
+  "choices": [
+   {
+    "label": "'Not tonight. But every night after, if you'll keep asking like this.'",
+    "next": "slow_burn"
+   },
+   {
+    "label": "Kiss him. Let the bond do the talking. (Fade — the fire burns low.)",
+    "next": "fade_night"
+   },
+   {
+    "label": "'All five of you waited three generations. Nobody is being left out of this hearth.'",
+    "next": "pack_claim"
+   }
+  ]
+ },
+ "slow_burn": {
+  "chapter": "Chapter 5: The Slow Burn",
+  "narrator": "You choose the long way — and the Shadowpaw Pack, it turns out, has never had to wait for anything in its life. Except this.",
+  "text": "The courtship, it turns out, is a war five wolves are waging over one human's heart, and you win every battle without firing a shot. KAEV carries you over every stream, including the decorative ones. RAVNA spars with you at dawn and loses on purpose, then makes you prove it by sparring again. BRON's deep-thought speeches now end with you asleep on his broad, unbothered shoulder. SELLA begins, astonishingly, to nap in the sun. And PIP — PIP simply follows you everywhere, humming, a tiny furry reminder that you are, permanently, someone's home. Six months in, on the night the northern lights come down like a pack settling, KAEV finds you on the ridge. 'Ember,' he says, 'I have waited three lifetimes. I am patient. But the moon is showing me something, and it says: soon.'",
+  "choices": [
+   {
+    "label": "'Soon, then. Take me to the den, alpha. Finish what the moon started.'",
+    "next": "fade_night"
+   },
+   {
+    "label": "'The Silverfang bells are ringing. Something is coming. Face it with me first.'",
+    "next": "silverfang"
+   },
+   {
+    "label": "'Say it in the old words. On the ridge. Under the lights. Now.'",
+    "next": "old_words"
+   }
+  ]
+ },
+ "silverfang": {
+  "chapter": "Chapter 5: The Silverfang Bells",
+  "narrator": "The rejected pack at the border — bells ringing at moonrise, which is either an invasion or an apology. With wolves, it is usually both.",
+  "text": "The Silverfang alpha walks to the border alone, hat in hands — the same alpha who rejected you at the gate, and who now cannot meet your eyes. 'The Hollow Winter is coming early,' he says. 'Our seers are dying. Our pups are born cold. And your border-bells...' He glances at KAEV, at the five of you standing together, bond-flushed and ember-bright. '...rang for three nights straight. They say an ember can burn back the dark. They say a whole pack bonded to one ember can.' KAEV steps between you and the border, low growl, protective as bedrock. But you step around him — because you remember the gate, and the stones, and the year of food you left for orphans who never knew. 'I'm not their weapon,' you tell the Silverfang alpha. 'But I'm not their stone either. Tell your seers: bring pups to the border. The ember will decide — and the ember does not forget, but it does not stay bitter either.'",
+  "choices": [
+   {
+    "label": "Lead the ember-rite at the border. Burn back the dark. Together.",
+    "next": "ember_rite"
+   },
+   {
+    "label": "'Decide later. Tonight belongs to my pack. KAEV. Take me home.'",
+    "next": "fade_night"
+   },
+   {
+    "label": "Offer the Silverfangs a truce — on the condition they apologize to every orphan.",
+    "next": "truce"
+   }
+  ]
+ },
+ "truce": {
+  "ending": "THE TRUCE-MAKER ENDING",
+  "chapter": "★ THE TRUCE-MAKER ★",
+  "narrator": "You did not burn the Silverfangs. You did something the four valleys were not sure wolves were capable of: you forgave them out loud, and made them earn it.",
+  "text": "The apology takes a season. The orphans get their food back — properly, publicly, with the Silverfang alpha on his knees in the mud saying each name himself. And when the Hollow Winter finally comes, it finds four valleys' worth of fires instead of one, and an ember at the center of a bond so wide and so strange and so stubbornly warm that the dark simply... does not stay. KAEV watches you from across the den fire that night, the way he has watched you for a year, and when you catch him he does not look away. 'You know,' he says, 'I ran the math of three lifetimes. In every single one, I fall for you in the treeline. In every single one, I am wrong about how much worse and better it gets.' He reaches across the fire. You take it. Outside, the snow falls upward like the dark has given up. THE END — or: the first warm night of four valleys. Your call, ember.",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ },
+ "ember_rite": {
+  "ending": "THE EMBER-OF-FOUR-VALLEYS ENDING",
+  "chapter": "★ THE EMBER OF FOUR VALLEYS ★",
+  "narrator": "They called you a weapon. You proved you were something older: the fire that packs gather around when the dark gets teeth.",
+  "text": "The rite takes seven nights. On the seventh, you stand at the border with KAEV's hand in yours and five wolves at your back and two hundred Silverfang pups wrapped in Shadowpaw furs at your feet, and you let the bond BURN — not at the Sky, but down, into the earth, into the cold places where the Hollow Winter sleeps. The dark does not scream. It simply thins, like fog off a river, like it was never as big as the seers said. When it is over, no one remembers being cold. The Silverfang alpha bows his head — all the way, the way alphas bow to hearths and to mothers. KAEV's voice, in your mind, wonder-struck: 'Three generations waited for an ember. You are the first one to make the dark apologize.' The bond settles around you all, warm and vast and finally, finally home. THE END.",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ },
+ "fade_night": {
+  "ending": "THE GOLDEN ENDING: Claimed by the Moon",
+  "chapter": "★ THE GOLDEN ENDING ★",
+  "narrator": "One human. Five wolves. One bond the moon wrote three generations ago — and finally, finally, signed.",
+  "text": "What happens in the den that night belongs to the fire, the pup's steady hum, and five hearts that have waited longer than most forests. The bond goes gold, then white, then a color that does not have a name in any tongue — and when morning comes through the den's mouth, KAEV's forehead is resting against yours, his great hand wrapped around yours like a vow, and the mark on your wrist — three silver rings, the pack's oldest sign — itches warmly, a brand that feels exactly like being believed. RAVNA pretends not to watch, and watches. BRON is already crying and pretending it is the cinnamon bread. SELLA naps in the sun, at last, at the den's mouth, guard-post abandoned. PIP howls — a small, fierce, triumphant howl that says what all five of them have been too old or too young to say: THERE YOU ARE. THERE YOU ARE. AND NOW YOU ARE OURS, AND WE ARE YOURS, AND THE MOON CAN WATCH. THE END — or: every morning after. Your call, ember.",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ },
+ "pack_claim": {
+  "ending": "THE WHOLE-HEARTH ENDING",
+  "chapter": "★ THE WHOLE-HEARTH ENDING ★",
+  "narrator": "You asked the impossible question — not 'who claims me' but 'can a hearth hold five wolves and one ember.' The pack answers the only way it knows how.",
+  "text": "The answer, it turns out, is that a hearth does not choose. A hearth gathers. That night the bond settles into something the old tongues do not have a word for — not one mate, but a woven fire: KAEV's hand in yours, RAVNA's shoulder against yours, BRON's improbable joy, SELLA's rare sun-warmth, PIP's hum at your knee — five flames around one ember, and the ember at the center, finally, finally not burning alone. The Silverfang bells ring again at the border, but no one answers them; the den is too warm, the bread too good, the night too new. KAEV kisses your knuckles, one by one, the way wolves seal a treaty. 'Ember,' he says, 'three generations waited for the moon to send one fire. It sent a whole hearth instead. The moon,' he adds, with his whole enormous body pressed gently against yours, 'has never once been wrong about what packs need.' THE END.",
+  "choices": [
+   {
+    "label": "Read Again — from the beginning",
+    "next": "start"
+   }
+  ]
+ }
+};
+
+const ENDING_IDS = Object.keys(STORY).filter(k => STORY[k].ending);
+
+let current = "start";
+let history = [];
+let choicesMade = 0;
+
+function foundEndings() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  catch(e) { return []; }
+}
+function saveEnding(id) {
+  const f = foundEndings();
+  if (!f.includes(id)) { f.push(id); localStorage.setItem(STORAGE_KEY, JSON.stringify(f)); }
+}
+
+function render(id) {
+  const node = STORY[id];
+  if (!node) { console.error("Missing node", id); return; }
+  current = id;
+
+  document.getElementById("chapter-tag").textContent = node.chapter;
+  document.getElementById("chapter-tag").className = "chapter-tag" + (node.ending ? " ending" : "");
+  document.getElementById("narrator").textContent = node.narrator || "";
+  document.getElementById("story-text").textContent = node.text;
+
+  const box = document.getElementById("choices");
+  box.innerHTML = "";
+  node.choices.forEach(ch => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = ch.label;
+    btn.onclick = () => {
+      history.push(current);
+      choicesMade++;
+      if (STORY[ch.next].ending) saveEnding(ch.next);
+      render(ch.next);
+    };
+    box.appendChild(btn);
+  });
+
+  document.getElementById("path-count").textContent = "Choices made: " + choicesMade;
+  document.getElementById("undo-btn").disabled = history.length === 0;
+  document.getElementById("endings-badge").textContent = foundEndings().length + " / " + ENDING_IDS.length + " endings";
+  renderEndingsDrawer();
+  window.scrollTo({top: 0, behavior: "smooth"});
+  if (autoNarrate) setTimeout(() => speakScene(id), 400);
+}
+
+function renderEndingsDrawer() {
+  const found = foundEndings();
+  const d = document.getElementById("endings-drawer");
+  d.innerHTML = "<b>YOUR ENDING COLLECTION</b><br>" + ENDING_IDS.map(id => {
+    const got = found.includes(id);
+    const name = got ? STORY[id].ending : "??? (secret)";
+    return '<span class="ending-chip ' + (got ? "found" : "unfound") + '">' + name + "</span>";
+  }).join("");
+}
+
+document.getElementById("undo-btn").onclick = () => {
+  if (!history.length) return;
+  const prev = history.pop();
+  choicesMade = Math.max(0, choicesMade - 1);
+  render(prev);
+};
+document.getElementById("endings-btn").onclick = () => {
+  document.getElementById("endings-drawer").classList.toggle("open");
+};
+
+/* ---------- Text-to-Speech ---------- */
+const ttsEnabled = ("speechSynthesis" in window);
+let autoNarrate = false;
+let ttsVoices = [];
+
+function loadVoices() {
+  if (ttsEnabled) ttsVoices = speechSynthesis.getVoices();
+}
+if (ttsEnabled) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickVoice() {
+  const prefs = [/Google UK English Female/i, /Microsoft Aria/i, /Microsoft Zira/i, /Samantha/i, /en[-_]GB/i, /en[-_]US/i, /en/i];
+  for (const p of prefs) {
+    const v = ttsVoices.find(v => p.test(v.name) || p.test(v.lang));
+    if (v) return v;
+  }
+  return null;
+}
+
+function speakScene(id) {
+  if (!ttsEnabled || !("SpeechSynthesisUtterance" in window)) return;
+  speechSynthesis.cancel();
+  const node = STORY[id];
+  const parts = [];
+  if (node.ending) parts.push("⭐ " + node.ending);
+  if (node.narrator) parts.push(node.narrator);
+  parts.push(node.text);
+  const utter = new SpeechSynthesisUtterance(parts.filter(Boolean).join(". "));
+  const v = pickVoice();
+  if (v) utter.voice = v;
+  utter.rate = parseFloat(document.getElementById("tts-rate").value);
+  utter.pitch = 1.05;
+  speechSynthesis.speak(utter);
+}
+
+function stopSpeech() {
+  if (ttsEnabled) speechSynthesis.cancel();
+}
+
+const ttsBtn = document.getElementById("tts-btn");
+ttsBtn.onclick = () => {
+  if (!ttsEnabled) { ttsBtn.textContent = "🔇 No TTS"; return; }
+  if (speechSynthesis.speaking) { stopSpeech(); ttsBtn.textContent = "🔊 Narrate"; }
+  else { speakScene(current); ttsBtn.textContent = "⏹ Stop"; setTimeout(() => { ttsBtn.textContent = "🔊 Narrate"; }, 400); }
+};
+document.getElementById("tts-auto-btn").onclick = function () {
+  autoNarrate = !autoNarrate;
+  this.textContent = autoNarrate ? "📢 Auto: ON" : "📢 Auto: OFF";
+  this.style.background = autoNarrate ? "#e05a6c" : "";
+  if (!autoNarrate) stopSpeech(); else speakScene(current);
+};
+if (!ttsEnabled) ttsBtn.style.display = "none";
+
+render("start");
+</script>
+</body>
+</html>
