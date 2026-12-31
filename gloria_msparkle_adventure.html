@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gloria McSparkle &amp; the Turbo Nacho Uprising — An Interactive Story</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
+    background: #ffd93b;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,107,107,.12) 0 22px, transparent 22px 44px),
+      radial-gradient(circle at 20% 30%, rgba(72,199,255,.25) 0 8%, transparent 8%),
+      radial-gradient(circle at 80% 70%, rgba(126,211,82,.25) 0 6%, transparent 6%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .comic-frame {
+    width: 100%;
+    max-width: 720px;
+    background: #fffdf5;
+    border: 5px solid #1a1a1a;
+    border-radius: 18px;
+    box-shadow: 12px 12px 0 #1a1a1a;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* halftone dots corner */
+  .comic-frame::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(#1a1a1a11 1.5px, transparent 1.5px);
+    background-size: 14px 14px;
+    pointer-events: none;
+  }
+
+  header {
+    background: #ff6b6b;
+    border-bottom: 5px solid #1a1a1a;
+    padding: 14px 20px 12px;
+    text-align: center;
+    position: relative;
+  }
+
+  h1 {
+    font-family: 'Bangers', 'Comic Sans MS', 'Chalkboard SE', cursive;
+    font-size: clamp(1.7rem, 5vw, 2.6rem);
+    color: #fffdf5;
+    text-shadow: 3px 3px 0 #1a1a1a, -1px -1px 0 #1a1a1a;
+    letter-spacing: 2px;
+    line-height: 1.05;
+  }
+
+  .subtitle {
+    font-family: 'Schoolbell', 'Comic Sans MS', cursive;
+    color: #ffe66d;
+    font-size: 1.05rem;
+    margin-top: 2px;
+    text-shadow: 1px 1px 0 #1a1a1a;
+  }
+
+  .badges {
+    display: flex; gap: 8px; justify-content: center;
+    margin-top: 10px; flex-wrap: wrap;
+  }
+  .badge {
+    background: #48c7ff;
+    border: 3px solid #1a1a1a;
+    border-radius: 999px;
+    padding: 2px 12px;
+    font-size: .85rem;
+    font-weight: bold;
+    box-shadow: 2px 2px 0 #1a1a1a;
+  }
+  .badge.gold { background: #ffd93b; }
+
+  .main { padding: 18px 22px 24px; position: relative; z-index: 1; }
+
+  .chapter-tag {
+    display: inline-block;
+    background: #7ed352;
+    border: 3px solid #1a1a1a;
+    border-radius: 10px;
+    padding: 4px 14px;
+    font-family: 'Bangers', 'Comic Sans MS', 'Chalkboard SE', cursive;
+    letter-spacing: 1.5px;
+    font-size: 1.05rem;
+    box-shadow: 3px 3px 0 #1a1a1a;
+    transform: rotate(-1.5deg);
+    margin-bottom: 14px;
+    color: #1a1a1a;
+  }
+  .chapter-tag.ending { background: #ff9ff3; transform: rotate(1.5deg); }
+
+  .narrator {
+    background: #ffe66d;
+    border: 4px solid #1a1a1a;
+    border-radius: 4px 18px 4px 18px;
+    padding: 12px 16px;
+    font-size: 1.08rem;
+    font-weight: bold;
+    margin-bottom: 14px;
+    box-shadow: 4px 4px 0 rgba(26,26,26,.85);
+    transform: rotate(-0.6deg);
+  }
+
+  .story-text {
+    font-size: 1.22rem;
+    line-height: 1.55;
+    margin-bottom: 20px;
+    animation: popin .35s ease;
+  }
+
+  @keyframes popin {
+    0% { transform: scale(.96) rotate(-.5deg); opacity: 0; }
+    60% { transform: scale(1.02) rotate(.3deg); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .sfx {
+    font-family: 'Bangers', 'Comic Sans MS', 'Chalkboard SE', cursive;
+    color: #ff6b6b;
+    text-shadow: 2px 2px 0 #1a1a1a;
+    letter-spacing: 1px;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 12px; }
+
+  select.ctrl-btn { appearance: auto; font-family: inherit; }
+  .choice-btn {
+    font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+    font-size: 1.12rem;
+    text-align: left;
+    background: #fff;
+    border: 4px solid #1a1a1a;
+    border-radius: 14px;
+    padding: 12px 16px;
+    cursor: pointer;
+    box-shadow: 5px 5px 0 #1a1a1a;
+    transition: transform .08s, box-shadow .08s;
+    position: relative;
+  }
+  .choice-btn:nth-child(odd) { transform: rotate(-0.7deg); }
+  .choice-btn:nth-child(even) { transform: rotate(0.7deg); }
+  .choice-btn:hover {
+    background: #48c7ff;
+    transform: translate(-2px,-2px) rotate(0deg) scale(1.01);
+    box-shadow: 8px 8px 0 #1a1a1a;
+  }
+  .choice-btn:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 #1a1a1a; }
+  .choice-btn::before {
+    content: "➜ ";
+    font-weight: bold;
+    color: #ff6b6b;
+  }
+
+  .controls {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 18px; padding-top: 14px;
+    border-top: 3px dashed #1a1a1a44;
+    font-size: .95rem;
+  }
+
+  .ctrl-btn {
+    font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+    background: #ffd93b;
+    border: 3px solid #1a1a1a;
+    border-radius: 10px;
+    padding: 6px 14px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #1a1a1a;
+    font-size: .95rem;
+  }
+  .ctrl-btn:hover { background: #ffe66d; }
+  .ctrl-btn:disabled { opacity: .4; cursor: default; }
+
+  .path-count { font-weight: bold; }
+
+  .endings-drawer {
+    margin-top: 14px;
+    background: #f0eaff;
+    border: 3px dashed #1a1a1a;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: .95rem;
+    display: none;
+  }
+  .endings-drawer.open { display: block; }
+  .endings-drawer b { font-family: 'Bangers', cursive; letter-spacing: 1px; }
+  .ending-chip {
+    display: inline-block;
+    background: #fff;
+    border: 2px solid #1a1a1a;
+    border-radius: 999px;
+    padding: 1px 10px;
+    margin: 3px 3px 0 0;
+    font-size: .85rem;
+  }
+  .ending-chip.found { background: #7ed352; }
+  .ending-chip.unfound { color: #999; }
+
+  .footer-note {
+    text-align: center;
+    font-size: .85rem;
+    color: #555;
+    padding: 0 16px 14px;
+    position: relative; z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="comic-frame">
+  <header>
+    <h1>GLORIA McSPARKLE vs.<br>THE TURBO NACHO UPRISING</h1>
+    <div class="subtitle">An Interactive Choose-Your-Own-Adventure, in the style of Paramia × Captain Underpants</div>
+    <div class="badges">
+      <span class="badge">#RecessRevolution</span>
+      <span class="badge">#CheeseCrime</span>
+      <span class="badge gold" id="endings-badge">0 / 8 endings</span>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="chapter-tag" id="chapter-tag">Loading...</div>
+    <div class="narrator" id="narrator"></div>
+    <div class="story-text" id="story-text"></div>
+    <div class="choices" id="choices"></div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="undo-btn" disabled>↩ Undo</button>
+      <span class="path-count" id="path-count">Choices made: 0</span>
+      <button class="ctrl-btn" id="endings-btn">🏆 Endings</button>
+      <button class="ctrl-btn" id="tts-btn" title="Read this page aloud">🔊 Narrate</button>
+      <button class="ctrl-btn" id="tts-auto-btn" title="Automatically narrate each new chapter">📢 Auto: OFF</button>
+      <select class="ctrl-btn" id="tts-rate" title="Narration speed" style="cursor:pointer">
+        <option value="0.7">🐢 Slow</option>
+        <option value="1" selected>🙂 Normal</option>
+        <option value="1.4">🐇 Fast</option>
+      </select>
+    </div>
+
+    <div class="endings-drawer" id="endings-drawer"></div>
+  </div>
+
+  <div class="footer-note">
+    Every choice matters! There are 8+ endings (including 2 secret ones). An original parody — no principals were germified in the making.
+  </div>
+</div>
+
+<script>
+const STORY = {"start": {"chapter": "Chapter 1: The Most Evil Principal in the Universe (Or Close To It)", "narrator": "You are MR. FINKLEBOTTOM'S lunch lady, GLORIA McSPARKLE. And everything went UP IN FLAMES. Literally. Because of the nachos.", "text": "Principal Von Germface has banned FUN from Jerome Horwitz Elementary School. All of it. Recess? BANNED. Recess? Now it's 'Standing Still And Thinking About Consequences.' Gloria, you have a plan. A beautiful, terrible, delicious plan. The nachos in the cafeteria have been secretly brewed with forty-seven energy drinks.", "choices": [{"label": "Unleash the Turbo Nachos on the student body!", "next": "nachos"}, {"label": "Sneak into the supply closet first (just in case)", "next": "closet"}, {"label": "Do nothing. This is fine. Nachos are fine.", "next": "chicken"}]}, "nachos": {"chapter": "Chapter 2: Operation Turbo Nacho", "narrator": "The children of Jerome Horwitz Elementary eat the nachos. Then they VIBRATE.", "text": "Three hundred kids begin doing the floss at Mach speed. Principal Von Germface marches into the cafeteria, his mustache twitching with GERMS. 'WHOA WHOA WHOA! What is the meaning of this UNAUTHORIZED FUN!' He reaches for the ULTIMATE WEAPON: the Intercom of Infinite Detention.", "choices": [{"label": "Throw a cheese popover at the intercom!", "next": "popover"}, {"label": "Hide behind the pudding (it's for emergencies, obviously)", "next": "pudding"}, {"label": "Bribe him with a blue raspberry slushie", "next": "slushie"}]}, "closet": {"chapter": "Chapter 2: The Supply Closet of DOOM (and Supplies)", "narrator": "You creep into the supply closet. It smells like glue sticks and evil plans.", "text": "Inside you find the fabled GLITTER CANNON of 1987, a mop named 'Susan,' and Principal Von Germface's secret diary. The diary says he is AFRAID OF DUCKS. You also find a vending machine full of expired juice. It hums a spooky hum.", "choices": [{"label": "Take the Glitter Cannon. Obviously.", "next": "glitter"}, {"label": "Recruit Susan the Mop as an ally", "next": "mop"}, {"label": "Read more of the germ diary", "next": "diary"}]}, "chicken": {"chapter": "Chapter 2: The Coward's Nacho", "narrator": "You do nothing. The nachos do nothing. Nobody has fun. Sad trombone: WAH WAH WAHHHH.", "text": "Days pass. The school is so boring that the kids have started spelling 'RECESS' with their homework. Principal Von Germface is SO bored he starts dancing to keep his mustache fresh. He hasn't noticed you at all... yet. But the juice machine in the hallway is bubbling strangely.", "choices": [{"label": "Investigate the bubbling juice machine", "next": "juice"}, {"label": "Finally, unleashes the Turbo Nachos!", "next": "nachos"}, {"label": "Join the principal's boring dance. Go with the flow!", "next": "dance"}]}, "popover": {"chapter": "Chapter 3: Direct Hit!", "narrator": "The cheese popover SMACKS the Intercom of Infinite Detention. It now only plays polka music.", "text": "Von Germface freezes. The intercom oompa-loops. His mustache twitches. 'You've done it now, cafeteria crone! Prepare to face the WRATH of my... my...' He stops. He's seen the glitter in the cheese. He's allergic to GLITTER. AH-CHOO-BOOM!", "choices": [{"label": "Fire the backup glitter cannon!", "next": "glitter_end"}, {"label": "Offer him a napkin (it has stripes)", "next": "napkin_end"}]}, "pudding": {"chapter": "Chapter 3: Pudding Defense Strategy", "narrator": "You hide behind a mountain of lemon pudding. It's a terrible hiding spot. Lemon is not a green color.", "text": "Von Germface sniffs the air. 'I smell... CITRUS.' He finds you in 0.4 seconds because he has the nose of a bloodhound who ate a lemon. 'Gloria McSparkle! Explain yourself!' Behind him, the sugar-shocked children form a wall of snack-based solidarity.", "choices": [{"label": "Blame Susan the Mop", "next": "mop_end"}, {"label": "Declare a pudding-eating contest to distract him", "next": "contest_end"}, {"label": "Confess and offer him a spoon", "next": "spoon_end"}]}, "slushie": {"chapter": "Chapter 3: The Blue Raspberry Deception", "narrator": "You hold up the slushie. It glows like a thousand suns and one frozen raspberry.", "text": "Von Germface's mustache droops. He LOVES blue raspberry. He tries to hide it. 'I... I mean, no one could resist... I mean, as your PRINCIPAL it is my duty to CONFISCATE...' He grabs it. One sip. Two sips. His germ-touched feet start doing the worm.", "choices": [{"label": "Turn the worm into a full school dance party!", "next": "danceparty_end"}, {"label": "Demand he lift the fun ban. NOW.", "next": "victory_end"}, {"label": "Trade the slushie for the glitter cannon instead", "next": "glitter"}]}, "glitter": {"chapter": "Chapter 3: The Glitter Cannon Cometh", "narrator": "You heist the Glitter Cannon of 1987. It's loaded with 40 years of birthday parties.", "text": "You wheel the cannon into the hallway. Von Germface kicks the door open. 'AH! My greatest fear! A GLITTER CANNON! And also DUCKS! Wait, how did you...' The children cheer. A duck waddles in. It was Gloria's plan the whole time. Of course it was.", "choices": [{"label": "FIRE THE GLITTER CANNON AT THE DUCK question!", "next": "glitter_end"}, {"label": "Befriend the duck. Name him Deputy Waddles.", "next": "duck_end"}]}, "mop": {"chapter": "Chapter 3: Susan Joins the Resistance", "narrator": "You name your battle plan 'Operation Mop Top.' Susan the Mop salutes with a squeak.", "text": "Susan mops the floor AND the hearts of the children. Together you sneak past Principal Von Germface, who is busy alphabetizing detention slips by germ strength. The cafeteria door is right there. The Turbo Nachos are ready.", "choices": [{"label": "Unleash the nachos with Susan as flavor consultant", "next": "mop_end"}, {"label": "Use Susan to write 'FUN' on the ceiling in spill form", "next": "spill_end"}]}, "diary": {"chapter": "Chapter 3: The Germ Diary of DOOM", "narrator": "You read. Oh no. Oh NO.", "text": "Page 47: 'Today I banned joy again. Also I own 12 hats. None of them are duck hats. WHY DO THEY STARE AT ME.' Page 48: a drawing of himself crying into a burrito. You now hold the most dangerous knowledge in the tri-county area.", "choices": [{"label": "Use the duck fear. Deploy the decoy duck!", "next": "duck_end"}, {"label": "Read page 49 immediately", "next": "page49"}]}, "juice": {"chapter": "Chapter 3: The Machine Awakens", "narrator": "The juice machine has achieved SENTIENCE. And it is FURIOUS about the fun ban.", "text": "It gurgles: 'GLORIIIIA. Take me to the cafeteria. I have been saving this grape for forty years.' The juice machine wants to be poured over the nachos. It's the ultimate combo. Turbo Nachos AND Sentient Grape.", "choices": [{"label": "Unleash the Turbo-Nacho-Grape Supreme!", "next": "grape_end"}, {"label": "Ask the machine its name first (manners matter)", "next": "grape_end"}]}, "dance": {"chapter": "Chapter 3: The Boredom Bounce", "narrator": "You dance. He dances. The mustache dances. It is the worst moment of your lives and also the best.", "text": "Mid-dance, the Turbo Nachos accidentally deploy themselves (they were on a timer, who timed them, nobody knows). Nachos fly everywhere. Von Germface slips on one. He looks at you. He looks at the nachos. A single tear of PURE JOY forms in his eye.", "choices": [{"label": "Embrace it. Yell 'FUN ATTACK!'", "next": "victory_end"}, {"label": "Pretend you were an undercover fun agent all along", "next": "agent_end"}]}, "glitter_end": {"ending": "ENDING 1 of 8: THE GLORIOUS GLITTER ACCORD", "text": "The Glitter Cannon FIRES. Glitter everywhere. Von Germface sneezes so hard his mustache detaches and runs away. The school lifts the fun ban. You are made Vice-Principal of Snacks. The duck is promoted to Hall Monitor. THE END!", "choices": [{"label": "Play Again (for a different ending!)", "next": "start"}]}, "napkin_end": {"ending": "ENDING 2 of 8: THE STRIPED NAPKIN TRUCE", "text": "He takes the napkin. It matches his mustache. He weeps. 'Finally. Someone with TASTE.' The fun ban is lifted in exchange for you being his official napkin stylist. It's not the revolution you wanted, but it's a revolution with LINEN. THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "mop_end": {"ending": "ENDING 3 of 8: OPERATION MOP TOP", "text": "Susan the Mop mops up the nachos AND the conversation. Von Germface, defeated by cheese and hygiene, lifts the fun ban. Susan is awarded a tiny medal. She squeaks proudly. THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "contest_end": {"ending": "ENDING 4 of 8: THE PUDDING DUEL", "text": "The contest distracts everyone EXCEPT Von Germface, who is now in a pudding-eating contest too and WINNING. The kids declare you both champions. Fun is legalized by unanimous spoon vote. THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "spoon_end": {"ending": "ENDING 5 of 8: THE SPOON OF SINCERITY", "text": "He takes the spoon. He eats the pudding. He cries germ-tears. 'No one has ever just... offered me pudding.' Fun is reinstated. You and Von Germface start a pudding club. It meets Tuesdays. THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "danceparty_end": {"ending": "ENDING 6 of 8: THE GREAT WORM UPRISING", "text": "The whole school worms. Von Germface worms too. His mustache gets its own dance number. The fun ban is repealed by dance vote. Deputy Waddles the duck is an honorary DJ. THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "victory_end": {"ending": "ENDING 7 of 8: TOTAL FUN-DAMENTAL VICTORY", "text": "Von Germface signs the Fun Proclamation with a glitter pen. Recess returns. Pudding is a food group. The nachos are celebrated with a statue (it's edible). Gloria McSparkle, Legend of the Cafeteria, wins. THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "duck_end": {"ending": "ENDING 8 of 8: DEPUTY WADDLES RISES", "text": "You name the duck Deputy Waddles. He waddles into the office and sits on Von Germface's hat collection. The principal surrenders out of pure duck-related terror. Deputy Waddles becomes Principal. He allows 4 minutes of quacking per day. Progress! THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "grape_end": {"ending": "ENDING 7.5 of 8: THE GRAPE ESCAPE (bonus ending!)", "text": "Turbo-Nacho-Grape Supreme changes everyone's hair color to grape. Von Germface's mustache turns purple and he can't stay mad at something that matches his new hair. Fun is back. The juice machine becomes school mascot. It is named 'Grape Escape.' THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "agent_end": {"ending": "ENDING 8.5 of 8: AGENT McSPARKLE (ultra-rare ending!)", "text": "'I was UNDERCOVER FUN AGENT 007-C the whole time,' you declare. Von Germface, confused, promotes you to Head of Fun Enforcement. Your first order: mandatory bubble wrap on every desk. You have never been prouder. THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "spill_end": {"ending": "ENDING 3.5 of 8: THE SPILL DIRECTS", "text": "Susan spills 'FUN' across the ceiling in reflective juice. The light hits it at exactly 11:57 am and 'FUN' appears on the floor in giant letters. Everyone thinks it's a sign. Von Germface, superstitious, lifts the ban. Susan naps in the corner. THE END!", "choices": [{"label": "Play Again", "next": "start"}]}, "page49": {"ending": "SECRET ENDING: PAGE 49", "text": "Page 49 says: 'P.S. If you're reading this, I have a surprise. I love ducks. I have a DECOY DUCK. And honestly? The fun ban was because I was lonely.' You hug him. He hates it. He keeps the diary forever. The fun ban is lifted because he's blushing. THE END!", "choices": [{"label": "Play Again", "next": "start"}]}};
+const ENDING_IDS = Object.keys(STORY).filter(k => STORY[k].ending);
+
+let current = "start";
+let history = [];
+let choicesMade = 0;
+
+const SFX_WORDS = ["BOOM!","SPLAT!","FWOOSH!","KA-BLAM!","ZAP!","SQUELCH!","POW!","WHEEEEE!","AH-CHOO!","BOING!"];
+
+function highlightSfx(text) {
+  // Wrap all-caps words of 3+ letters in sfx spans
+  return text.replace(/\b([A-Z]{3,}(?:-[A-Z]+)*)\b/g, '<span class="sfx">$1</span>');
+}
+
+function foundEndings() {
+  try { return JSON.parse(localStorage.getItem("gloria_endings") || "[]"); }
+  catch(e) { return []; }
+}
+function saveEnding(id) {
+  const f = foundEndings();
+  if (!f.includes(id)) { f.push(id); localStorage.setItem("gloria_endings", JSON.stringify(f)); }
+}
+
+function render(id) {
+  const node = STORY[id];
+  if (!node) { console.error("Missing node", id); return; }
+  current = id;
+
+  document.getElementById("chapter-tag").textContent = node.chapter;
+  document.getElementById("chapter-tag").className = "chapter-tag" + (node.ending ? " ending" : "");
+  document.getElementById("narrator").innerHTML = highlightSfx(node.narrator || "");
+  document.getElementById("story-text").innerHTML = highlightSfx(node.text);
+
+  const box = document.getElementById("choices");
+  box.innerHTML = "";
+  node.choices.forEach(ch => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = ch.label;
+    btn.onclick = () => {
+      history.push(current);
+      choicesMade++;
+      if (STORY[ch.next].ending) saveEnding(ch.next);
+      render(ch.next);
+    };
+    box.appendChild(btn);
+  });
+
+  document.getElementById("path-count").textContent = "Choices made: " + choicesMade;
+  document.getElementById("undo-btn").disabled = history.length === 0;
+  document.getElementById("endings-badge").textContent = foundEndings().length + " / " + ENDING_IDS.length + " endings";
+  renderEndingsDrawer();
+  window.scrollTo({top: 0, behavior: "smooth"});
+  if (autoNarrate) setTimeout(() => speakScene(id), 350);
+}
+
+function renderEndingsDrawer() {
+  const found = foundEndings();
+  const d = document.getElementById("endings-drawer");
+  d.innerHTML = "<b>YOUR ENDING COLLECTION</b><br>" + ENDING_IDS.map(id => {
+    const got = found.includes(id);
+    const name = got ? STORY[id].ending.split(":")[0] : "??? (secret)";
+    return '<span class="ending-chip ' + (got ? "found" : "unfound") + '">' + name + "</span>";
+  }).join("");
+}
+
+document.getElementById("undo-btn").onclick = () => {
+  if (!history.length) return;
+  const prev = history.pop();
+  choicesMade = Math.max(0, choicesMade - 1);
+  render(prev);
+};
+document.getElementById("endings-btn").onclick = () => {
+  document.getElementById("endings-drawer").classList.toggle("open");
+};
+
+/* ---------- Text-to-Speech ---------- */
+const ttsEnabled = ("speechSynthesis" in window);
+let autoNarrate = false;
+let ttsVoices = [];
+
+function loadVoices() {
+  if (!ttsEnabled) return;
+  ttsVoices = speechSynthesis.getVoices();
+}
+if (ttsEnabled) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickVoice() {
+  const prefs = [/Google US English/i, /Microsoft Aria/i, /Microsoft Zira/i, /Samantha/i, /en[-_]US/i, /en[-_]GB/i, /en/i];
+  for (const p of prefs) {
+    const v = ttsVoices.find(v => p.test(v.name) || p.test(v.lang));
+    if (v) return v;
+  }
+  return null;
+}
+
+function stripForSpeech(html) {
+  // remove tags, collapse whitespace, tone down ALL-CAPS shouting for the TTS engine
+  const t = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return t.replace(/\b([A-Z]{4,})\b/g, w => w[0] + w.slice(1).toLowerCase());
+}
+
+function speakScene(id) {
+  if (!ttsEnabled || !("SpeechSynthesisUtterance" in window)) return;
+  speechSynthesis.cancel();
+  const node = STORY[id];
+  const parts = [node.narrator || "", node.text].filter(Boolean);
+  if (node.ending) parts.unshift("\u2b50 " + node.ending + ".");
+  const utter = new SpeechSynthesisUtterance(parts.map(stripForSpeech).join(". "));
+  const v = pickVoice();
+  if (v) utter.voice = v;
+  utter.rate = parseFloat(document.getElementById("tts-rate").value);
+  utter.pitch = 1.1;
+  speechSynthesis.speak(utter);
+}
+
+function stopSpeech() {
+  if (ttsEnabled) speechSynthesis.cancel();
+}
+
+document.getElementById("tts-btn").onclick = function () {
+  if (!ttsEnabled) { this.textContent = "🔇 No TTS"; return; }
+  if (speechSynthesis.speaking) { stopSpeech(); this.textContent = "🔊 Narrate"; }
+  else { speakScene(current); this.textContent = "⏹ Stop"; setTimeout(() => { this.textContent = "🔊 Narrate"; }, 300); }
+};
+document.getElementById("tts-auto-btn").onclick = function () {
+  autoNarrate = !autoNarrate;
+  this.textContent = autoNarrate ? "📢 Auto: ON" : "📢 Auto: OFF";
+  this.style.background = autoNarrate ? "#b7f36b" : "";
+  if (!autoNarrate) stopSpeech(); else speakScene(current);
+};
+if (!ttsEnabled) document.getElementById("tts-btn").style.display = "none";
+
+render("start");
+</script>
+</body>
+</html>

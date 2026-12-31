@@ -1,0 +1,326 @@
+{
+  "start": {
+    "chapter": "Chapter 1: The Most Evil Principal in the Universe (Or Close To It)",
+    "narrator": "You are MR. FINKLEBOTTOM'S lunch lady, GLORIA McSPARKLE. And everything went UP IN FLAMES. Literally. Because of the nachos.",
+    "text": "Principal Von Germface has banned FUN from Jerome Horwitz Elementary School. All of it. Recess? BANNED. Recess? Now it's 'Standing Still And Thinking About Consequences.' Gloria, you have a plan. A beautiful, terrible, delicious plan. The nachos in the cafeteria have been secretly brewed with forty-seven energy drinks.",
+    "choices": [
+      {
+        "label": "Unleash the Turbo Nachos on the student body!",
+        "next": "nachos"
+      },
+      {
+        "label": "Sneak into the supply closet first (just in case)",
+        "next": "closet"
+      },
+      {
+        "label": "Do nothing. This is fine. Nachos are fine.",
+        "next": "chicken"
+      }
+    ]
+  },
+  "nachos": {
+    "chapter": "Chapter 2: Operation Turbo Nacho",
+    "narrator": "The children of Jerome Horwitz Elementary eat the nachos. Then they VIBRATE.",
+    "text": "Three hundred kids begin doing the floss at Mach speed. Principal Von Germface marches into the cafeteria, his mustache twitching with GERMS. 'WHOA WHOA WHOA! What is the meaning of this UNAUTHORIZED FUN!' He reaches for the ULTIMATE WEAPON: the Intercom of Infinite Detention.",
+    "choices": [
+      {
+        "label": "Throw a cheese popover at the intercom!",
+        "next": "popover"
+      },
+      {
+        "label": "Hide behind the pudding (it's for emergencies, obviously)",
+        "next": "pudding"
+      },
+      {
+        "label": "Bribe him with a blue raspberry slushie",
+        "next": "slushie"
+      }
+    ]
+  },
+  "closet": {
+    "chapter": "Chapter 2: The Supply Closet of DOOM (and Supplies)",
+    "narrator": "You creep into the supply closet. It smells like glue sticks and evil plans.",
+    "text": "Inside you find the fabled GLITTER CANNON of 1987, a mop named 'Susan,' and Principal Von Germface's secret diary. The diary says he is AFRAID OF DUCKS. You also find a vending machine full of expired juice. It hums a spooky hum.",
+    "choices": [
+      {
+        "label": "Take the Glitter Cannon. Obviously.",
+        "next": "glitter"
+      },
+      {
+        "label": "Recruit Susan the Mop as an ally",
+        "next": "mop"
+      },
+      {
+        "label": "Read more of the germ diary",
+        "next": "diary"
+      }
+    ]
+  },
+  "chicken": {
+    "chapter": "Chapter 2: The Coward's Nacho",
+    "narrator": "You do nothing. The nachos do nothing. Nobody has fun. Sad trombone: WAH WAH WAHHHH.",
+    "text": "Days pass. The school is so boring that the kids have started spelling 'RECESS' with their homework. Principal Von Germface is SO bored he starts dancing to keep his mustache fresh. He hasn't noticed you at all... yet. But the juice machine in the hallway is bubbling strangely.",
+    "choices": [
+      {
+        "label": "Investigate the bubbling juice machine",
+        "next": "juice"
+      },
+      {
+        "label": "Finally, unleashes the Turbo Nachos!",
+        "next": "nachos"
+      },
+      {
+        "label": "Join the principal's boring dance. Go with the flow!",
+        "next": "dance"
+      }
+    ]
+  },
+  "popover": {
+    "chapter": "Chapter 3: Direct Hit!",
+    "narrator": "The cheese popover SMACKS the Intercom of Infinite Detention. It now only plays polka music.",
+    "text": "Von Germface freezes. The intercom oompa-loops. His mustache twitches. 'You've done it now, cafeteria crone! Prepare to face the WRATH of my... my...' He stops. He's seen the glitter in the cheese. He's allergic to GLITTER. AH-CHOO-BOOM!",
+    "choices": [
+      {
+        "label": "Fire the backup glitter cannon!",
+        "next": "glitter_end"
+      },
+      {
+        "label": "Offer him a napkin (it has stripes)",
+        "next": "napkin_end"
+      }
+    ]
+  },
+  "pudding": {
+    "chapter": "Chapter 3: Pudding Defense Strategy",
+    "narrator": "You hide behind a mountain of lemon pudding. It's a terrible hiding spot. Lemon is not a green color.",
+    "text": "Von Germface sniffs the air. 'I smell... CITRUS.' He finds you in 0.4 seconds because he has the nose of a bloodhound who ate a lemon. 'Gloria McSparkle! Explain yourself!' Behind him, the sugar-shocked children form a wall of snack-based solidarity.",
+    "choices": [
+      {
+        "label": "Blame Susan the Mop",
+        "next": "mop_end"
+      },
+      {
+        "label": "Declare a pudding-eating contest to distract him",
+        "next": "contest_end"
+      },
+      {
+        "label": "Confess and offer him a spoon",
+        "next": "spoon_end"
+      }
+    ]
+  },
+  "slushie": {
+    "chapter": "Chapter 3: The Blue Raspberry Deception",
+    "narrator": "You hold up the slushie. It glows like a thousand suns and one frozen raspberry.",
+    "text": "Von Germface's mustache droops. He LOVES blue raspberry. He tries to hide it. 'I... I mean, no one could resist... I mean, as your PRINCIPAL it is my duty to CONFISCATE...' He grabs it. One sip. Two sips. His germ-touched feet start doing the worm.",
+    "choices": [
+      {
+        "label": "Turn the worm into a full school dance party!",
+        "next": "danceparty_end"
+      },
+      {
+        "label": "Demand he lift the fun ban. NOW.",
+        "next": "victory_end"
+      },
+      {
+        "label": "Trade the slushie for the glitter cannon instead",
+        "next": "glitter"
+      }
+    ]
+  },
+  "glitter": {
+    "chapter": "Chapter 3: The Glitter Cannon Cometh",
+    "narrator": "You heist the Glitter Cannon of 1987. It's loaded with 40 years of birthday parties.",
+    "text": "You wheel the cannon into the hallway. Von Germface kicks the door open. 'AH! My greatest fear! A GLITTER CANNON! And also DUCKS! Wait, how did you...' The children cheer. A duck waddles in. It was Gloria's plan the whole time. Of course it was.",
+    "choices": [
+      {
+        "label": "FIRE THE GLITTER CANNON AT THE DUCK question!",
+        "next": "glitter_end"
+      },
+      {
+        "label": "Befriend the duck. Name him Deputy Waddles.",
+        "next": "duck_end"
+      }
+    ]
+  },
+  "mop": {
+    "chapter": "Chapter 3: Susan Joins the Resistance",
+    "narrator": "You name your battle plan 'Operation Mop Top.' Susan the Mop salutes with a squeak.",
+    "text": "Susan mops the floor AND the hearts of the children. Together you sneak past Principal Von Germface, who is busy alphabetizing detention slips by germ strength. The cafeteria door is right there. The Turbo Nachos are ready.",
+    "choices": [
+      {
+        "label": "Unleash the nachos with Susan as flavor consultant",
+        "next": "mop_end"
+      },
+      {
+        "label": "Use Susan to write 'FUN' on the ceiling in spill form",
+        "next": "spill_end"
+      }
+    ]
+  },
+  "diary": {
+    "chapter": "Chapter 3: The Germ Diary of DOOM",
+    "narrator": "You read. Oh no. Oh NO.",
+    "text": "Page 47: 'Today I banned joy again. Also I own 12 hats. None of them are duck hats. WHY DO THEY STARE AT ME.' Page 48: a drawing of himself crying into a burrito. You now hold the most dangerous knowledge in the tri-county area.",
+    "choices": [
+      {
+        "label": "Use the duck fear. Deploy the decoy duck!",
+        "next": "duck_end"
+      },
+      {
+        "label": "Read page 49 immediately",
+        "next": "page49"
+      }
+    ]
+  },
+  "juice": {
+    "chapter": "Chapter 3: The Machine Awakens",
+    "narrator": "The juice machine has achieved SENTIENCE. And it is FURIOUS about the fun ban.",
+    "text": "It gurgles: 'GLORIIIIA. Take me to the cafeteria. I have been saving this grape for forty years.' The juice machine wants to be poured over the nachos. It's the ultimate combo. Turbo Nachos AND Sentient Grape.",
+    "choices": [
+      {
+        "label": "Unleash the Turbo-Nacho-Grape Supreme!",
+        "next": "grape_end"
+      },
+      {
+        "label": "Ask the machine its name first (manners matter)",
+        "next": "grape_end"
+      }
+    ]
+  },
+  "dance": {
+    "chapter": "Chapter 3: The Boredom Bounce",
+    "narrator": "You dance. He dances. The mustache dances. It is the worst moment of your lives and also the best.",
+    "text": "Mid-dance, the Turbo Nachos accidentally deploy themselves (they were on a timer, who timed them, nobody knows). Nachos fly everywhere. Von Germface slips on one. He looks at you. He looks at the nachos. A single tear of PURE JOY forms in his eye.",
+    "choices": [
+      {
+        "label": "Embrace it. Yell 'FUN ATTACK!'",
+        "next": "victory_end"
+      },
+      {
+        "label": "Pretend you were an undercover fun agent all along",
+        "next": "agent_end"
+      }
+    ]
+  },
+  "glitter_end": {
+    "ending": "ENDING 1 of 8: THE GLORIOUS GLITTER ACCORD",
+    "text": "The Glitter Cannon FIRES. Glitter everywhere. Von Germface sneezes so hard his mustache detaches and runs away. The school lifts the fun ban. You are made Vice-Principal of Snacks. The duck is promoted to Hall Monitor. THE END!",
+    "choices": [
+      {
+        "label": "Play Again (for a different ending!)",
+        "next": "start"
+      }
+    ]
+  },
+  "napkin_end": {
+    "ending": "ENDING 2 of 8: THE STRIPED NAPKIN TRUCE",
+    "text": "He takes the napkin. It matches his mustache. He weeps. 'Finally. Someone with TASTE.' The fun ban is lifted in exchange for you being his official napkin stylist. It's not the revolution you wanted, but it's a revolution with LINEN. THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "mop_end": {
+    "ending": "ENDING 3 of 8: OPERATION MOP TOP",
+    "text": "Susan the Mop mops up the nachos AND the conversation. Von Germface, defeated by cheese and hygiene, lifts the fun ban. Susan is awarded a tiny medal. She squeaks proudly. THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "contest_end": {
+    "ending": "ENDING 4 of 8: THE PUDDING DUEL",
+    "text": "The contest distracts everyone EXCEPT Von Germface, who is now in a pudding-eating contest too and WINNING. The kids declare you both champions. Fun is legalized by unanimous spoon vote. THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "spoon_end": {
+    "ending": "ENDING 5 of 8: THE SPOON OF SINCERITY",
+    "text": "He takes the spoon. He eats the pudding. He cries germ-tears. 'No one has ever just... offered me pudding.' Fun is reinstated. You and Von Germface start a pudding club. It meets Tuesdays. THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "danceparty_end": {
+    "ending": "ENDING 6 of 8: THE GREAT WORM UPRISING",
+    "text": "The whole school worms. Von Germface worms too. His mustache gets its own dance number. The fun ban is repealed by dance vote. Deputy Waddles the duck is an honorary DJ. THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "victory_end": {
+    "ending": "ENDING 7 of 8: TOTAL FUN-DAMENTAL VICTORY",
+    "text": "Von Germface signs the Fun Proclamation with a glitter pen. Recess returns. Pudding is a food group. The nachos are celebrated with a statue (it's edible). Gloria McSparkle, Legend of the Cafeteria, wins. THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "duck_end": {
+    "ending": "ENDING 8 of 8: DEPUTY WADDLES RISES",
+    "text": "You name the duck Deputy Waddles. He waddles into the office and sits on Von Germface's hat collection. The principal surrenders out of pure duck-related terror. Deputy Waddles becomes Principal. He allows 4 minutes of quacking per day. Progress! THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "grape_end": {
+    "ending": "ENDING 7.5 of 8: THE GRAPE ESCAPE (bonus ending!)",
+    "text": "Turbo-Nacho-Grape Supreme changes everyone's hair color to grape. Von Germface's mustache turns purple and he can't stay mad at something that matches his new hair. Fun is back. The juice machine becomes school mascot. It is named 'Grape Escape.' THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "agent_end": {
+    "ending": "ENDING 8.5 of 8: AGENT McSPARKLE (ultra-rare ending!)",
+    "text": "'I was UNDERCOVER FUN AGENT 007-C the whole time,' you declare. Von Germface, confused, promotes you to Head of Fun Enforcement. Your first order: mandatory bubble wrap on every desk. You have never been prouder. THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "spill_end": {
+    "ending": "ENDING 3.5 of 8: THE SPILL DIRECTS",
+    "text": "Susan spills 'FUN' across the ceiling in reflective juice. The light hits it at exactly 11:57 am and 'FUN' appears on the floor in giant letters. Everyone thinks it's a sign. Von Germface, superstitious, lifts the ban. Susan naps in the corner. THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  },
+  "page49": {
+    "ending": "SECRET ENDING: PAGE 49",
+    "text": "Page 49 says: 'P.S. If you're reading this, I have a surprise. I love ducks. I have a DECOY DUCK. And honestly? The fun ban was because I was lonely.' You hug him. He hates it. He keeps the diary forever. The fun ban is lifted because he's blushing. THE END!",
+    "choices": [
+      {
+        "label": "Play Again",
+        "next": "start"
+      }
+    ]
+  }
+}
