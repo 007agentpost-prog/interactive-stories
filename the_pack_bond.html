@@ -48,6 +48,8 @@
   .ending-chip.unfound { background: #221c31; color: #6a5d85; }
   .footer-note { text-align: center; font-size: .8rem; font-style: italic; color: #8a7ba8; padding: 0 16px 22px; }
 
+
+  .cast { margin: 0 0 16px; font-size: .82rem; line-height: 1.7; opacity: .8; border: 1px dashed rgba(140,140,140,.55); border-radius: 8px; padding: 8px 12px; }
 </style>
 </head>
 <body>
@@ -65,6 +67,7 @@
   </header>
 
   <div class="main">
+    <div class="cast"><b>CAST</b> &mdash; CAL VEYRA (you): reader-insert, any gender &middot; KAEV: male (storm-grey alpha) &middot; RAVNA: female &middot; BRON: male &middot; SELLA: female &middot; PIP: male (pup)</div>
     <div class="chapter-tag" id="chapter-tag">Loading...</div>
     <div class="narrator" id="narrator"></div>
     <div class="story-text" id="story-text"></div>
@@ -80,6 +83,11 @@
         <option value="0.8">&#128034; Slow</option>
         <option value="0.95" selected>&#128578; Normal</option>
         <option value="1.25">&#128007; Fast</option>
+      </select>
+      <select class="ctrl-btn" id="tts-voice" title="Narrator voice gender" onchange="localStorage.setItem('story_voice', this.value)">
+        <option value="auto" selected>&#127908; Voice: Auto</option>
+        <option value="female">&#128105; Female</option>
+        <option value="male">&#127908; Male</option>
       </select>
     </div>
 
@@ -466,7 +474,22 @@ if (ttsEnabled) {
   speechSynthesis.onvoiceschanged = loadVoices;
 }
 
+const FEMALE_RE = /female|woman|zira|jenny|aria|samantha|victoria|allison|ava|susan|kate|serena|tessa|joanna|kendra|amy|emma|ivy|nicole|brie|cora|heera|sonia|libby|natasha|claude|google us english/i;
+const MALE_RE = /male|man|david|mark|guy|daniel|alexander|fred|james|ryan|roger|george|arthur|jason|christopher|eric|steffan|tony|brian|matthew|google uk english male/i;
+function voiceGender(v) {
+  if (FEMALE_RE.test(v.name)) return "female";
+  if (MALE_RE.test(v.name)) return "male";
+  return "unknown";
+}
 function pickVoice() {
+  const sel = document.getElementById("tts-voice");
+  const want = sel ? sel.value : "auto";
+  if (want !== "auto") {
+    const cands = ttsVoices.filter(v => voiceGender(v) === want);
+    const en = cands.filter(v => /^en/i.test(v.lang));
+    if (en.length) return en[0];
+    if (cands.length) return cands[0];
+  }
   const prefs = [/Google UK English Female/i, /Microsoft Aria/i, /Microsoft Zira/i, /Samantha/i, /en[-_]GB/i, /en[-_]US/i, /en/i];
   for (const p of prefs) {
     const v = ttsVoices.find(v => p.test(v.name) || p.test(v.lang));
@@ -474,6 +497,12 @@ function pickVoice() {
   }
   return null;
 }
+(function () {
+  const sel = document.getElementById("tts-voice");
+  if (!sel) return;
+  const saved = localStorage.getItem("story_voice");
+  if (saved) sel.value = saved;
+})();
 
 function speakScene(id) {
   if (!ttsEnabled || !("SpeechSynthesisUtterance" in window)) return;

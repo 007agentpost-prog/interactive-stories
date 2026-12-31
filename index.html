@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Stories — Pick Your Poison (or Your Romance)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Georgia, serif;
+    background: linear-gradient(165deg, #14101f 0%, #221430 50%, #2e1226 100%);
+    min-height: 100vh; color: #f0e8f4; padding: 32px 16px 60px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 34px; }
+  header h1 { font-size: 2.2rem; letter-spacing: .5px; line-height: 1.2; }
+  header h1 .flame { color: #ff5c8a; }
+  header p { margin-top: 10px; font-style: italic; opacity: .8; }
+  .grid { display: grid; gap: 18px; }
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    border-left: 6px solid var(--c); border-radius: 14px; padding: 20px 22px;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .card:hover { transform: translateX(8px); background: rgba(255,255,255,.09); }
+  .card h2 { font-size: 1.25rem; margin-bottom: 6px; }
+  .card h2 .tag {
+    font-size: .68rem; vertical-align: middle; margin-left: 8px; padding: 3px 9px;
+    border-radius: 12px; background: var(--c); color: #1a0a12; font-weight: bold;
+    letter-spacing: .5px; text-transform: uppercase;
+  }
+  .card p { font-size: .93rem; opacity: .85; line-height: 1.5; }
+  .card .meta { margin-top: 8px; font-size: .78rem; opacity: .6; font-style: italic; }
+  .section-label {
+    margin: 26px 0 12px; font-size: .8rem; text-transform: uppercase; letter-spacing: 2px;
+    color: #b79aec; font-weight: bold;
+  }
+  footer { text-align: center; margin-top: 40px; font-size: .8rem; font-style: italic; opacity: .55; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 Interactive <span class="flame">Stories</span></h1>
+    <p>Choose-your-own-adventure fiction with narration, branching choices, and ending collections. Pick a door. Any door. They all lead somewhere warm.</p>
+  </header>
+
+  <div class="section-label">🌶️ Steamy Editions (R-tier: tension &amp; fade-to-black)</div>
+  <div class="grid">
+    <a class="card" style="--c:#e05a6c" href="the_pack_bond_steamy.html">
+      <h2>The Pack Bond: Ember &amp; Ash <span class="tag">Fated mates</span></h2>
+      <p>Rejected by your pack, claimed by the moon. Five ancient wolves, one ember, and a bond written three generations ago.</p>
+      <div class="meta">15 nodes · 4 endings · why-choose · found family</div>
+    </a>
+    <a class="card" style="--c:#c9a227" href="the_bookshop_steamy.html">
+      <h2>The Bookshop at the End of the Rain: Ignited <span class="tag">Slow burn</span></h2>
+      <p>Six years of arguing in library margins, one unreturned umbrella, and a kiss that takes both your breaths.</p>
+      <div class="meta">13 nodes · 3 endings · margin lovers · second-chance energy</div>
+    </a>
+    <a class="card" style="--c:#ff5c8a" href="gloria_spiced_parody.html">
+      <h2>Gloria McSparkle: The Pudding Paradox <span class="tag">Comedy parody</span></h2>
+      <p>The fun ban was never about fun. The germ diary is a three-year love letter. Deputy Waddles votes with his whole webbed heart.</p>
+      <div class="meta">11 nodes · 3 endings · enemies-to-lovers · glitter-based romance</div>
+    </a>
+  </div>
+
+  <div class="section-label">✨ Original Editions</div>
+  <div class="grid">
+    <a class="card" style="--c:#ffd93b" href="gloria_msparkle_adventure.html">
+      <h2>Gloria McSparkle vs. The Turbo Nacho Uprising <span class="tag">Comedy</span></h2>
+      <p>A Captain Underpants-style rebellion against the fun-banning Principal Von Germface. Cheese-based chaos, guaranteed.</p>
+      <div class="meta">24 nodes · 12 endings · ALL-CAPS energy</div>
+    </a>
+    <a class="card" style="--c:#8a3b46" href="the_bookshop_romance.html">
+      <h2>The Bookshop at the End of the Rain <span class="tag">Romance</span></h2>
+      <p>A recluse author, a bookshop owner, eleven days to a deadline, and a slow burn you can feel through the page.</p>
+      <div class="meta">23 nodes · 1 golden ending path · serif-and-rain</div>
+    </a>
+    <a class="card" style="--c:#7c5cbf" href="the_pack_bond.html">
+      <h2>The Pack Bond <span class="tag">Wolf-tale</span></h2>
+      <p>One human, five wolves, and an ember the moon remembered before you were born. Found-family fantasy, all warmth.</p>
+      <div class="meta">17 nodes · 2 endings · the moon has taste</div>
+    </a>
+  </div>
+
+  <footer>
+    Every story: branching choices · Undo · ending collection (saved in your browser) · 🔊 text-to-speech narration with auto-play and speed control.<br>
+    No accounts, no tracking, no downloads — single HTML files that run anywhere.
+  </footer>
+</div>
+</body>
+</html>
